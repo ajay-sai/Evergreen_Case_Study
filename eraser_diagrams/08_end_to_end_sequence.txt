@@ -45,9 +45,9 @@ Approval [icon: check-square, color: green] {
 }
 
 // --- SEQUENCE FLOW ---
-Company A > Cognito: "Tenant Sign-In"
-Company B > Cognito: "Tenant Sign-In"
-Company C > Cognito: "Tenant Sign-In"
+Company A > Cognito: "0. Tenant Sign-In"
+Company B > Cognito: "0. Tenant Sign-In"
+Company C > Cognito: "0. Tenant Sign-In"
 Analyst > Cognito: "1. Login → JWT"
 Analyst > API Gateway: "2. Query Request"
 API Gateway > Lambda Router: "3. Validate JWT + tenant_id"
