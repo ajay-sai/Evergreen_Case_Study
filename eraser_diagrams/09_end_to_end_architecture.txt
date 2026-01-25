@@ -1,10 +1,9 @@
 title Evergreen.AI End-to-End Architecture (Unified Data + Agents)
 
-// --- BUSINESS OBJECTIVES ---
-Business Objectives [icon: target, color: green] {
-  Time-to-Insight [icon: clock, label: "≥50% Faster Insights"]
-  Comparability [icon: layers, label: "Canonical Metrics + Benchmarking"]
-  Trust & Control [icon: shield, label: "Tenant Isolation + RLS + Sign-off"]
+// --- ACTORS ---
+Actors [icon: users, color: gray] {
+  Analysts [icon: user, label: "PE Analysts"]
+  PE Leadership [icon: user-check, label: "CFO / IC / Partners"]
 }
 
 // --- EXTERNAL SOURCES ---
@@ -16,11 +15,12 @@ External Sources [icon: building, color: gray] {
 
 // --- INGESTION & STANDARDIZATION ---
 Ingestion & Standardization [icon: upload-cloud, color: purple] {
-  AWS Glue [icon: aws-glue, label: "AWS Glue"]
+  AWS Glue [icon: aws-glue, label: "AWS Glue Jobs"]
   EventBridge [icon: aws-eventbridge, label: "Amazon EventBridge"]
   Lambda Ingest [icon: aws-lambda, label: "AWS Lambda (Ingestion)"]
   Glue Catalog [icon: aws-glue, label: "AWS Glue Data Catalog"]
   Data Quality [icon: check-circle, label: "DQ Checks"]
+  DLQ [icon: aws-sqs, label: "Amazon SQS (DLQ)"]
 }
 
 // --- DATA LAKE ---
@@ -39,6 +39,7 @@ Warehouse [icon: database, color: red] {
   Aurora PostgreSQL [icon: aws-aurora, label: "Amazon Aurora PostgreSQL (RLS + Audit)"]
   Materialized Views [icon: layers, label: "Redshift Materialized Views"]
   DynamoDB Cache [icon: aws-dynamodb, label: "Amazon DynamoDB (Metrics Cache)"]
+  DQ Metrics [icon: aws-aurora, label: "Aurora DQ Metrics"]
   Metric Catalog [icon: aws-aurora, label: "Aurora Metric Catalog"]
   Audit Log [icon: aws-aurora, label: "Aurora audit_log (immutable)"]
 }
@@ -57,13 +58,18 @@ Agents & Tools [icon: bot, color: yellow] {
   Diligence Agent [icon: search, label: "Diligence Agent"]
   Scenario Agent [icon: activity, label: "Scenario Agent"]
   Value Creation Agent [icon: trending-up, label: "Value-Creation Agent"]
-  Tool Executors [icon: aws-lambda, label: "AWS Lambda (Tool Executors)"]
+  SQL Tool [icon: aws-lambda, label: "AWS Lambda (Redshift Query)"]
+  RAG Tool [icon: aws-lambda, label: "AWS Lambda (RAG Retrieval)"]
+  Benchmark Tool [icon: aws-lambda, label: "AWS Lambda (Peer Comparison)"]
+  Scenario Tool [icon: aws-lambda, label: "AWS Lambda (Scenario Modeling)"]
+  Anomaly Tool [icon: aws-lambda, label: "AWS Lambda (Anomaly Detection)"]
   Step Functions [icon: aws-step-functions, label: "AWS Step Functions (Human Approval)"]
 }
 
 // --- API & PRESENTATION ---
 API & Presentation [icon: api, color: purple] {
   API Gateway [icon: aws-api-gateway, label: "Amazon API Gateway"]
+  Lambda Router [icon: aws-lambda, label: "AWS Lambda (Request Router)"]
   Analyst Portal [icon: react, label: "Analyst UI"]
   Dashboard [icon: bar-chart-2, label: "Amazon QuickSight / Power BI"]
   Reports [icon: aws-s3, label: "Amazon S3 (Briefs + Citations)"]
@@ -77,9 +83,11 @@ Security [icon: shield, color: red] {
   Cognito [icon: aws-cognito, label: "Amazon Cognito"]
   Cognito Groups [icon: users, label: "Cognito Groups"]
   IAM [icon: aws-iam, label: "AWS IAM (AssumeRole)"]
+  Security Groups [icon: shield, label: "VPC Security Groups / NACLs"]
   KMS [icon: aws-kms, label: "AWS KMS"]
   Secrets Manager [icon: aws-secrets-manager, label: "AWS Secrets Manager"]
   VPC Endpoints [icon: aws-vpc-endpoint, label: "AWS PrivateLink (VPC Endpoints)"]
+  S3 Prefixes [icon: aws-s3, label: "S3 Prefixes (Tenant Isolation)"]
   Tenant Isolation [icon: lock, label: "Tenant Isolation + RLS"]
 }
 
@@ -99,29 +107,25 @@ Approval [icon: check-square, color: green] {
   Analyst Review [icon: user-check, label: "Analyst Review"]
 }
 
-Case Study Deliverables [icon: clipboard, color: green] {
-  Problem Framing [icon: alert-circle, label: "Problem Framing & Assumptions"]
-  Plan & Architecture [icon: layers, label: "Plan / Solution (Architecture)"]
-  Roadmap 90 [icon: calendar, label: "90-Day Roadmap (30/60/90)"]
-  Risks & Mitigations [icon: shield, label: "Top Risks & Mitigations"]
-  Success Metrics [icon: target, label: "Success Metrics"]
-  Scale Path [icon: trending-up, label: "Scale Path"]
-  Onboarding Playbook [icon: repeat, label: "Repeatable Onboarding"]
-}
-
 // --- CONNECTIONS ---
 // Ingestion & Standardization
+Analysts > API Gateway: "Queries"
+Analysts > Analyst Review: "Approve / Reject"
+PE Leadership > Dashboard: "KPI Oversight"
 Company A > AWS Glue: "Extract A"
 Company B > AWS Glue: "Extract B"
 Company C > AWS Glue: "Extract C"
 EventBridge > Lambda Ingest: "Schedule"
-Lambda Ingest > AWS Glue: "Transform"
+Lambda Ingest > AWS Glue: "Run Jobs"
 Lambda Ingest > S3 Raw: "Land Raw"
+Lambda Ingest > DLQ: "Failure Handling"
 
 // Data Lake, Catalog, Quality
 S3 Raw > S3 Processed: "Clean"
 S3 Processed > S3 Curated: "Curate"
 Data Quality > S3 Curated: "DQ Gate"
+Data Quality > DQ Metrics: "DQ Metrics"
+DQ Metrics > Aurora PostgreSQL: "Store DQ"
 S3 Curated > Versioned Data: "Versioned Snapshots"
 Versioned Data > S3 Glacier: "Archive"
 S3 Raw > Glue Catalog: "Catalog Crawl"
@@ -137,26 +141,41 @@ Glue Catalog > Redshift: "Register Schemas"
 Glue Catalog > Redshift Spectrum: "External Schemas"
 Redshift > Materialized Views: "Pre-aggregate"
 Redshift > DynamoDB Cache: "Cache Metrics"
-Tool Executors > DynamoDB Cache: "Cache Read"
-Tool Executors > Audit Log: "Audit Entry"
+SQL Tool > DynamoDB Cache: "Cache Read"
+SQL Tool > Audit Log: "Audit Entry"
 
 // Knowledge & Vector (KB-managed)
 S3 Docs > Bedrock KB: "KB Ingest"
 Bedrock KB > OpenSearch Vector: "KB Backend"
 
 // Agents, Tools, and Approval
-API Gateway > Bedrock AgentCore: "Agent Request"
+API Gateway > Lambda Router: "JWT + tenant_id"
+Lambda Router > Bedrock AgentCore: "Agent Request"
 Bedrock AgentCore > Bedrock Guardrails: "Output Policy"
 Bedrock AgentCore > Diligence Agent: "Profile"
 Bedrock AgentCore > Scenario Agent: "Model"
 Bedrock AgentCore > Value Creation Agent: "Benchmark"
-Bedrock AgentCore > Tool Executors: "Tool Calls"
-Tool Executors > Bedrock KB: "Retrieve KB"
-Tool Executors > Redshift: "Tenant-Scoped SQL"
-Tool Executors > OpenSearch Vector: "Vector Search"
-Tool Executors > Aurora PostgreSQL: "Audit Log"
+Bedrock AgentCore > SQL Tool: "Tool Call"
+Bedrock AgentCore > RAG Tool: "Tool Call"
+Bedrock AgentCore > Benchmark Tool: "Tool Call"
+Bedrock AgentCore > Scenario Tool: "Tool Call"
+Bedrock AgentCore > Anomaly Tool: "Tool Call"
+SQL Tool > Redshift: "Tenant-Scoped SQL"
+SQL Tool > Redshift Spectrum: "External Query"
+SQL Tool > Glue Catalog: "Schema Lookup"
+RAG Tool > Bedrock KB: "Retrieve KB"
+Benchmark Tool > Redshift: "Peer Metrics"
+Scenario Tool > Redshift: "Scenario Inputs"
+Anomaly Tool > Redshift: "Outlier Scan"
+SQL Tool > Aurora PostgreSQL: "Audit Log"
+RAG Tool > Aurora PostgreSQL: "Audit Log"
+Benchmark Tool > Aurora PostgreSQL: "Audit Log"
+Scenario Tool > Aurora PostgreSQL: "Audit Log"
+Anomaly Tool > Aurora PostgreSQL: "Audit Log"
 Bedrock AgentCore > Step Functions: "Approval Workflow"
 Step Functions > Analyst Review: "Review / Revise"
+Analyst Review > Aurora PostgreSQL: "Approval Logged"
+Step Functions > API Gateway: "Approved Response"
 Step Functions > Reports: "Approved Output"
 API Gateway > Analyst Portal: "Results"
 API Gateway > Dashboard: "Metrics"
@@ -168,44 +187,87 @@ Reports > Value Creation Plans: "Publish"
 Cognito > API Gateway: "JWT Auth"
 Cognito > Cognito Groups: "Group Mapping"
 Cognito Groups > IAM: "Role Mapping"
-IAM > Tool Executors: "Scoped Access"
+API Gateway > IAM: "AssumeRole"
+IAM > SQL Tool: "Scoped Access"
+IAM > RAG Tool: "Scoped Access"
+IAM > Benchmark Tool: "Scoped Access"
+IAM > Scenario Tool: "Scoped Access"
+IAM > Anomaly Tool: "Scoped Access"
+IAM > Lambda Ingest: "Scoped Access"
+IAM > Redshift: "Scoped Access"
+IAM > Aurora PostgreSQL: "Scoped Access"
 Tenant Isolation > Redshift: "RLS Enforcement"
 Tenant Isolation > Aurora PostgreSQL: "RLS Enforcement"
 Tenant Isolation > OpenSearch Vector: "Tenant Filters"
+Tenant Isolation > Bedrock KB: "Tenant Filters"
+IAM > S3 Prefixes: "Scoped S3"
+S3 Prefixes > S3 Raw: "Tenant Prefix"
+S3 Prefixes > S3 Processed: "Tenant Prefix"
+S3 Prefixes > S3 Curated: "Tenant Prefix"
 Secrets Manager > Lambda Ingest: "Credentials"
-Secrets Manager > Tool Executors: "Credentials"
+Secrets Manager > SQL Tool: "Credentials"
+Secrets Manager > RAG Tool: "Credentials"
+Secrets Manager > Benchmark Tool: "Credentials"
+Secrets Manager > Scenario Tool: "Credentials"
+Secrets Manager > Anomaly Tool: "Credentials"
 VPC Endpoints > Lambda Ingest: "Private Access"
-VPC Endpoints > Tool Executors: "Private Access"
+VPC Endpoints > SQL Tool: "Private Access"
+VPC Endpoints > RAG Tool: "Private Access"
+VPC Endpoints > Benchmark Tool: "Private Access"
+VPC Endpoints > Scenario Tool: "Private Access"
+VPC Endpoints > Anomaly Tool: "Private Access"
 VPC Endpoints > S3 Raw: "Private Access"
+VPC Endpoints > S3 Processed: "Private Access"
+VPC Endpoints > S3 Curated: "Private Access"
 VPC Endpoints > S3 Docs: "Private Access"
+VPC Endpoints > Redshift: "Private Connectivity"
+VPC Endpoints > Aurora PostgreSQL: "Private Connectivity"
+VPC Endpoints > Bedrock AgentCore: "Private Connectivity"
+Security Groups > VPC Endpoints: "Restrict Traffic"
+Security Groups > SQL Tool: "Restrict Traffic"
+Security Groups > RAG Tool: "Restrict Traffic"
+Security Groups > Benchmark Tool: "Restrict Traffic"
+Security Groups > Scenario Tool: "Restrict Traffic"
+Security Groups > Anomaly Tool: "Restrict Traffic"
+Security Groups > Aurora PostgreSQL: "Restrict Traffic"
+Security Groups > Redshift: "Restrict Traffic"
 KMS > S3 Raw: "Encrypt"
 KMS > S3 Processed: "Encrypt"
 KMS > S3 Curated: "Encrypt"
 KMS > S3 Docs: "Encrypt"
 KMS > Redshift: "Encrypt"
 KMS > Aurora PostgreSQL: "Encrypt"
+KMS > OpenSearch Vector: "Encrypt"
 
 // Observability & Audit
-Tool Executors > CloudWatch Logs: "Logs"
-Tool Executors > CloudWatch Metrics: "Metrics"
+API Gateway > CloudWatch Logs: "Request Logs"
+API Gateway > CloudWatch Metrics: "API Metrics"
+Lambda Router > CloudWatch Logs: "Execution Logs"
+SQL Tool > CloudWatch Logs: "Logs"
+RAG Tool > CloudWatch Logs: "Logs"
+Benchmark Tool > CloudWatch Logs: "Logs"
+Scenario Tool > CloudWatch Logs: "Logs"
+Anomaly Tool > CloudWatch Logs: "Logs"
+Redshift > CloudWatch Logs: "Query Logs"
+Aurora PostgreSQL > CloudWatch Logs: "DB Logs"
+Bedrock AgentCore > CloudWatch Metrics: "Token + Latency"
+SQL Tool > CloudWatch Metrics: "Metrics"
+RAG Tool > CloudWatch Metrics: "Metrics"
+Benchmark Tool > CloudWatch Metrics: "Metrics"
+Scenario Tool > CloudWatch Metrics: "Metrics"
+Anomaly Tool > CloudWatch Metrics: "Metrics"
 Tenant Tags > CloudWatch Logs: "Annotate"
 Tenant Tags > CloudWatch Metrics: "Annotate"
+CloudTrail > CloudWatch Logs: "Audit Events"
 CloudTrail > S3 Audit Archive: "Control Plane Logs"
 S3 Audit Archive > S3 Object Lock: "Immutable Storage"
 API Gateway > X-Ray: "Tracing"
+Lambda Router > X-Ray: "Tracing"
+SQL Tool > X-Ray: "Tracing"
+RAG Tool > X-Ray: "Tracing"
+Benchmark Tool > X-Ray: "Tracing"
+Scenario Tool > X-Ray: "Tracing"
+Anomaly Tool > X-Ray: "Tracing"
+Redshift > X-Ray: "Tracing"
+Aurora PostgreSQL > X-Ray: "Tracing"
 Alarms > SNS: "Notify"
-
-// --- OBJECTIVE LINKS ---
-Business Objectives > Metric Catalog: "Comparability"
-Business Objectives > Reports: "Time-to-Insight"
-Business Objectives > Tenant Isolation: "Trust & Control"
-Business Objectives > Problem Framing: "Why Now"
-Ingestion & Standardization > Roadmap 90: "Onboarding Plan"
-Ingestion & Standardization > Onboarding Playbook: "Repeatable Onboarding"
-Agents & Tools > Plan & Architecture: "Core Solution"
-Security > Risks & Mitigations: "Primary Risks"
-Observability > Success Metrics: "Measure Outcomes"
-Warehouse > Success Metrics: "Benchmarking"
-Agents & Tools > Success Metrics: "Agent Impact"
-Ingestion & Standardization > Scale Path: "Repeatable Onboarding"
-Agents & Tools > Scale Path: "Expand Agents"
