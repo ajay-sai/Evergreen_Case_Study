@@ -1,0 +1,242 @@
+title Evergreen AI Unified Data AI Platform PE Finance M and A MVP
+
+// --- EXTERNAL SOURCES (TENANT PORTFOLIO COMPANIES) ---
+External Sources [icon: building, color: gray] {
+  Company A [icon: briefcase, color: blue] {
+    ERP A [icon: database, label: "NetSuite"]
+    CRM A [icon: cloud, label: "Salesforce"]
+    HRIS A [icon: users, label: "Workday"]
+    Files A [icon: file-text, label: "Custom GL CSV"]
+  }
+  Company B [icon: briefcase, color: green] {
+    ERP B [icon: database, label: "SAP S4"]
+    CRM B [icon: cloud, label: "Salesforce"]
+    HRIS B [icon: users, label: "Workday"]
+    Files B [icon: file-text, label: "Custom GL CSV"]
+  }
+  Company C [icon: briefcase, color: orange] {
+    ERP C [icon: database, label: "CSV Export"]
+    CRM C [icon: cloud, label: "Salesforce"]
+    HRIS C [icon: users, label: "Workday"]
+    Files C [icon: file-text, label: "Custom GL CSV"]
+  }
+  Company D [icon: briefcase, color: purple, label: "Optional MVP plus 1"]
+}
+
+// --- INGESTION & STANDARDIZATION ---
+Ingestion & Standardization [icon: plug, color: purple] {
+  Glue Connectors [icon: aws-glue]
+  EventBridge Ingest [icon: aws-eventbridge]
+  Lambda Ingest [icon: aws-lambda, label: "Ingest Normalize"]
+  DLQ [icon: aws-sqs, label: "DLQ Failures"]
+  Canonical Model [icon: layers, label: "Finance OPS Canonical Model"]
+  Data Quality [icon: check-circle, label: "DQ Validation"]
+  VPC Endpoints [icon: aws-vpc-endpoint, label: "Private Link"]
+}
+
+// --- DATA LAKE & GOVERNED STORAGE ---
+Data Lake & Storage [icon: aws-s3, color: blue] {
+  S3 Landing ABC [icon: aws-s3, label: "Landing Buckets"]
+  S3 Raw Zone [icon: aws-s3, label: "Raw Zone"]
+  S3 Processed Zone [icon: aws-s3, label: "Processed Zone"]
+  S3 Curated ABC [icon: aws-s3, label: "Curated Buckets"]
+  Data Versioning [icon: layers, label: "Iceberg Parquet Versions"]
+  S3 Knowledge Base [icon: aws-s3, label: "Docs Deal Rooms"]
+  Glacier Archive [icon: aws-s3-glacier, label: "Archive Audit"]
+}
+
+// --- ANALYTICS & WAREHOUSE ---
+Analytics Warehouse [icon: database, color: red] {
+  Redshift A [icon: aws-redshift, label: "Redshift (A)"]
+  Redshift B [icon: aws-redshift, label: "Redshift (B)"]
+  Redshift C [icon: aws-redshift, label: "Redshift (C)"]
+  Tenant Views [icon: filter, label: "RLS Views Per Tenant"]
+  Aurora A [icon: aws-aurora, label: "Aurora (A)"]
+  Aurora B [icon: aws-aurora, label: "Aurora (B)"]
+  Aurora C [icon: aws-aurora, label: "Aurora (C)"]
+  DynamoDB Cache [icon: aws-dynamodb, label: "Metrics Cache"]
+  Glue Catalog [icon: aws-glue, label: "Metadata Catalog"]
+  Materialized Views [icon: layers, label: "Benchmark Views"]
+}
+
+// --- KNOWLEDGE & SEMANTIC LAYER ---
+Knowledge & Semantic [icon: book-open, color: orange] {
+  Doc Ingestion [icon: aws-lambda, label: "Doc Ingest"]
+  Bedrock Embeddings [icon: aws-bedrock, label: "Embeddings"]
+  Bedrock Knowledge Bases [icon: aws-bedrock, label: "Knowledge Bases"]
+  Pinecone A [icon: pinecone, label: "Vector Store (A)"]
+  Pinecone B [icon: pinecone, label: "Vector Store (B)"]
+  Pinecone C [icon: pinecone, label: "Vector Store (C)"]
+  Aurora Metadata [icon: aws-aurora, label: "RAG Metadata"]
+  Data Catalog [icon: book, label: "Metric Definitions"]
+}
+
+// --- AI AGENTS & ORCHESTRATION ---
+AI Agents & Orchestration [icon: bot, color: yellow] {
+  Supervisor Agent [icon: cpu, label: "Router Orchestrator"]
+  Bedrock Agent Core [icon: aws-bedrock, label: "Agent Core"]
+  Agent Guardrails [icon: shield, label: "Guardrails Policies"]
+  Tool Registry [icon: package, label: "Whitelisted Tools"]
+  Tool Executor [icon: aws-lambda, label: "Tool Executor"]
+  Step Functions [icon: aws-step-functions, label: "Approval Workflow"]
+  Diligence Agent [icon: search, label: "Profiling Red Flags"]
+  Scenario Agent [icon: activity, label: "Scenario Modeling"]
+  Value Creation Agent [icon: trending-up, label: "Value Creation"]
+}
+
+// --- APPLICATION & PRESENTATION ---
+Application & Presentation [icon: monitor, color: blue] {
+  API Gateway [icon: aws-api-gateway]
+  Analyst Portal [icon: react, label: "Analyst UI"]
+  Analytics UI [icon: bar-chart-2, label: "Power BI QuickSight"]
+  Manager Review [icon: user-check, label: "Manager Signoff"]
+  Brief Generator [icon: file-text, label: "Analyst Briefs Templates"]
+  Integrations [icon: message-square] {
+    Teams [icon: microsoftteams]
+    Slack [icon: slack]
+  }
+}
+
+// --- IDENTITY, SECURITY, COMPLIANCE ---
+Security & Compliance [icon: shield, color: red] {
+  Cognito [icon: aws-cognito]
+  IAM Per Tenant [icon: aws-iam, label: "IAM Roles Tenant" ]
+  Tenant Context [icon: key, label: "tenant_id context"]
+  RLS CLS [icon: lock, label: "Row Column Security"]
+  KMS [icon: aws-kms]
+  Secrets Manager [icon: aws-secrets-manager]
+  Audit Logging [icon: file-text, label: "Audit Logs"]
+  Lineage Store [icon: file-text, label: "Lineage Provenance"]
+  CloudTrail [icon: aws-cloudtrail]
+  VPC SG [icon: aws-vpc, label: "VPC Security Groups"]
+}
+
+// --- OBSERVABILITY & RESILIENCE ---
+Observability & DR [icon: activity, color: green] {
+  CloudWatch [icon: aws-cloudwatch]
+  XRay [icon: aws-x-ray]
+  Alarms [icon: bell]
+  Backup Restore [icon: refresh-cw, label: "Backup Restore"]
+  DR Region [icon: globe, label: "DR Failover"]
+}
+
+// --- USER PERSONAS ---
+Analyst [icon: user]
+Manager [icon: user-check]
+
+// --- DATA FLOWS ---
+Company A --> Glue Connectors: ingest
+Company B --> Glue Connectors: ingest
+Company C --> Glue Connectors: ingest
+Glue Connectors > Lambda Ingest: extract/normalize
+EventBridge Ingest > Lambda Ingest: schedule trigger
+Lambda Ingest > Canonical Model: standardize
+Canonical Model > Data Quality: validate
+Data Quality > DLQ: failed records
+Lambda Ingest > S3 Landing ABC: raw files
+S3 Landing ABC > S3 Raw Zone: land raw
+S3 Raw Zone > S3 Processed Zone: clean/dedupe
+S3 Processed Zone > S3 Curated ABC: conform to canonical
+S3 Curated ABC > Data Versioning: snapshot version
+Data Versioning > Glacier Archive: immutable snapshots
+S3 Raw Zone > Glue Catalog: schema discovery
+S3 Processed Zone > Glue Catalog: schema updates
+S3 Curated ABC > Redshift A: load curated A
+S3 Curated ABC > Redshift B: load curated B
+S3 Curated ABC > Redshift C: load curated C
+S3 Curated ABC > Aurora A: metadata audit A
+S3 Curated ABC > Aurora B: metadata audit B
+S3 Curated ABC > Aurora C: metadata audit C
+S3 Knowledge Base > Doc Ingestion: documents
+Doc Ingestion > Bedrock Embeddings: embed
+S3 Knowledge Base > Bedrock Knowledge Bases: ingest docs
+Bedrock Embeddings > Pinecone A: vectors (A)
+Bedrock Embeddings > Pinecone B: vectors (B)
+Bedrock Embeddings > Pinecone C: vectors (C)
+Redshift A > Data Catalog
+Redshift B > Data Catalog
+Redshift C > Data Catalog
+Redshift A > DynamoDB Cache: cache KPIs
+Redshift B > DynamoDB Cache: cache KPIs
+Redshift C > DynamoDB Cache: cache KPIs
+Redshift A > Materialized Views: benchmarks
+Redshift B > Materialized Views: benchmarks
+Redshift C > Materialized Views: benchmarks
+Redshift A > Tenant Views: scoped access
+Redshift B > Tenant Views: scoped access
+Redshift C > Tenant Views: scoped access
+
+// --- AGENT ORCHESTRATION FLOWS ---
+Analyst > Analyst Portal
+Manager > Analyst Portal
+Analyst Portal > API Gateway
+API Gateway > Bedrock Agent Core
+Bedrock Agent Core > Supervisor Agent: route intent
+Bedrock Agent Core > Tool Registry: select tools
+Bedrock Agent Core > Tool Executor: tool calls
+Tool Executor > Redshift A: SQL query (A)
+Tool Executor > Redshift B: SQL query (B)
+Tool Executor > Redshift C: SQL query (C)
+Tool Executor > Pinecone A: vector search (A)
+Tool Executor > Pinecone B: vector search (B)
+Tool Executor > Pinecone C: vector search (C)
+Tool Executor > Aurora Metadata: RAG metadata
+Tool Executor > DynamoDB Cache: cache results
+Bedrock Agent Core > Diligence Agent
+Bedrock Agent Core > Scenario Agent
+Bedrock Agent Core > Value Creation Agent
+Bedrock Agent Core > Step Functions: approvals
+Step Functions > Manager Review: signoff
+Bedrock Agent Core > Brief Generator: analyst outputs
+Brief Generator > Analyst Portal: briefs templates
+API Gateway > Integrations: alerts notifications
+Bedrock Agent Core > Bedrock Knowledge Bases: retrieval
+Tool Executor > Audit Logging: tool audit
+
+// --- SECURITY & COMPLIANCE FLOWS ---
+Cognito > API Gateway: JWT auth
+API Gateway > IAM Per Tenant: role assume
+IAM Per Tenant > Tenant Context: tenant scope
+IAM Per Tenant > Tool Executor: scoped execution
+Tenant Context > Tool Executor: tenant context
+IAM (Per Tenant) > KMS: decrypt
+Secrets Manager > Lambda Ingest: source credentials
+Secrets Manager > Tool Executor: tool credentials
+KMS > S3 Curated ABC: encrypt at rest
+KMS > Redshift A: encrypt at rest
+KMS > Redshift B: encrypt at rest
+KMS > Redshift C: encrypt at rest
+RLS CLS > Redshift A: enforce
+RLS CLS > Redshift B: enforce
+RLS CLS > Redshift C: enforce
+RLS CLS > Aurora A: enforce
+RLS CLS > Aurora B: enforce
+RLS CLS > Aurora C: enforce
+Audit Logging > Aurora A: audit store
+Audit Logging > Aurora B: audit store
+Audit Logging > Aurora C: audit store
+Tool Executor > Lineage Store: provenance
+CloudTrail > Glacier Archive: audit archive
+VPC SG > All: network isolation
+
+// --- OBSERVABILITY & DR FLOWS ---
+CloudWatch > Lambda Ingest: logs/metrics
+CloudWatch > Tool Executor: logs/metrics
+CloudWatch > API Gateway: logs/metrics
+CloudWatch > Redshift A: metrics
+CloudWatch > Aurora A: metrics
+XRay > API Gateway: trace
+XRay > Tool Executor: trace
+Alarms > CloudWatch: alerts
+Backup Restore > Redshift A: snapshots
+Backup Restore > Redshift B: snapshots
+Backup Restore > Redshift C: snapshots
+Backup Restore > Aurora A: backups
+Backup Restore > Aurora B: backups
+Backup Restore > Aurora C: backups
+Redshift A --> DR Region: failover
+Redshift B --> DR Region: failover
+Redshift C --> DR Region: failover
+Aurora A --> DR Region: failover
+Aurora B --> DR Region: failover
+Aurora C --> DR Region: failover

@@ -1,0 +1,78 @@
+title Evergreen.AI Multi-Tenant Isolation & Security
+
+// --- TENANTS ---
+Tenants [icon: building, color: gray] {
+  Company A [icon: briefcase, label: "Company A"]
+  Company B [icon: briefcase, label: "Company B"]
+  Company C [icon: briefcase, label: "Company C"]
+}
+
+// --- IDENTITY ---
+Identity [icon: user-check, color: red] {
+  Cognito [icon: aws-cognito, label: "Amazon Cognito (JWT + tenant_id)"]
+  Cognito Groups [icon: users, label: "Cognito Groups (Tenant)" ]
+  IAM Roles [icon: aws-iam, label: "AWS IAM Roles (Per-tenant)"]
+}
+
+// --- DATA ISOLATION ---
+Data Isolation [icon: lock, color: gray] {
+  S3 Prefixes [icon: aws-s3, label: "Amazon S3 (s3://data/{tenant}/*)"]
+  Redshift Views [icon: aws-redshift, label: "Amazon Redshift (RLS Views / Schemas)"]
+  Aurora RLS [icon: aws-aurora, label: "Amazon Aurora PostgreSQL (Row-Level Security)"]
+  OpenSearch Indexes [icon: aws-opensearch, label: "OpenSearch Vector Indexes (Tenant Filters)"]
+}
+
+// --- SECRETS & ENCRYPTION ---
+Secrets & Encryption [icon: key, color: purple] {
+  Secrets Manager [icon: aws-secrets-manager, label: "AWS Secrets Manager"]
+  KMS [icon: aws-kms, label: "AWS KMS"]
+}
+
+// --- NETWORK ---
+Network Isolation [icon: aws-vpc, color: blue] {
+  VPC Endpoints [icon: aws-vpc-endpoint, label: "AWS PrivateLink (VPC Endpoints)"]
+  Security Groups [icon: shield, label: "VPC Security Groups / NACLs"]
+}
+
+// --- AGENT CONTEXT ---
+Agent Controls [icon: bot, color: yellow] {
+  Bedrock AgentCore [icon: aws-bedrock, label: "Amazon Bedrock AgentCore (Tenant Context)"]
+  Guardrails [icon: shield, label: "Amazon Bedrock Guardrails"]
+  Lambda Tools [icon: aws-lambda, label: "AWS Lambda (Whitelisted Tools)"]
+}
+
+// --- AUDIT & MONITORING ---
+Audit & Monitoring [icon: clipboard, color: purple] {
+  CloudTrail [icon: aws-cloudtrail, label: "AWS CloudTrail"]
+  CloudWatch [icon: aws-cloudwatch, label: "Amazon CloudWatch"]
+  Aurora Audit Log [icon: aws-aurora, label: "Amazon Aurora PostgreSQL audit_log"]
+  S3 Audit Archive [icon: aws-s3, label: "Amazon S3 (Audit Archive)"]
+  Alarms [icon: bell, label: "Amazon CloudWatch Alarms"]
+  SNS [icon: aws-sns, label: "Amazon SNS (Alerts)"]
+}
+
+// --- CONNECTIONS ---
+Company A > Cognito: "Authenticate"
+Company B > Cognito: "Authenticate"
+Company C > Cognito: "Authenticate"
+Cognito > Cognito Groups: "Tenant Groups"
+Cognito Groups > IAM Roles: "Group → Role"
+IAM Roles > S3 Prefixes: "Scoped Access"
+IAM Roles > Redshift Views: "Scoped Access"
+IAM Roles > Aurora RLS: "Scoped Access"
+IAM Roles > OpenSearch Indexes: "Scoped Access"
+Secrets Manager > Lambda Tools: "Credentials"
+KMS > S3 Prefixes: "Encrypt"
+KMS > Redshift Views: "Encrypt"
+KMS > Aurora RLS: "Encrypt"
+VPC Endpoints > Lambda Tools: "Private Access"
+Security Groups > Network Isolation: "Restrict Traffic"
+Bedrock AgentCore > Lambda Tools: "Tool Calls"
+Bedrock AgentCore > Guardrails: "Policy"
+Lambda Tools > Redshift Views: "Tenant-Scoped Query"
+Lambda Tools > Aurora RLS: "Tenant-Scoped Query"
+Lambda Tools > OpenSearch Indexes: "Tenant-Scoped Search"
+Lambda Tools > Aurora Audit Log: "Tool Audit"
+CloudTrail > S3 Audit Archive: "Control Plane Logs"
+CloudWatch > Alarms: "Security Thresholds"
+Alarms > SNS: "Notify"

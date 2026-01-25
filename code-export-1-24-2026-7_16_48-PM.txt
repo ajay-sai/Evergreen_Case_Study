@@ -1,0 +1,296 @@
+title Evergreen.AI Enterprise Architecture – Data Unification & Multi-Agent AI for PE Finance & M&A
+
+// --- EXTERNAL SOURCES (Tenants) ---
+External Sources [icon: building, color: gray] {
+  Company A [icon: briefcase, color: blue] {
+    ERP A [icon: database, label: "NetSuite"]
+    CRM A [icon: cloud, label: "Salesforce"]
+    HRIS A [icon: users, label: "Workday"]
+    Custom GL A [icon: file-text, label: "Custom GL"]
+  }
+  Company B [icon: briefcase, color: green] {
+    ERP B [icon: database, label: "SAP S/4"]
+    CRM B [icon: cloud, label: "Salesforce"]
+    HRIS B [icon: users, label: "Workday"]
+    Custom GL B [icon: file-text, label: "Custom GL"]
+  }
+  Company C [icon: briefcase, color: orange] {
+    ERP C [icon: database, label: "CSV Export"]
+    CRM C [icon: cloud, label: "Salesforce"]
+    HRIS C [icon: users, label: "Workday"]
+    Custom GL C [icon: file-text, label: "Custom GL"]
+  }
+}
+
+// --- INGESTION & INTEGRATION LAYER ---
+Ingestion Integration [icon: plug, color: purple] {
+  Glue [icon: aws-glue]
+  Lambda Ingest [icon: aws-lambda, label: "Lambda"]
+  EventBridge Ingest [icon: aws-eventbridge, label: "EventBridge"]
+  VPC Endpoints [icon: aws-vpc, label: "VPC Endpoints"]
+}
+
+// --- DATA LAKE & STORAGE LAYER ---
+Data Lake Storage [icon: aws-s3, color: blue] {
+  S3 Company A [icon: aws-s3, label: "S3 (A)"]
+  S3 Company B [icon: aws-s3, label: "S3 (B)"]
+  S3 Company C [icon: aws-s3, label: "S3 (C)"]
+  S3 Knowledge Base [icon: aws-s3, label: "S3 Knowledge"]
+  S3 Glacier [icon: aws-s3-glacier, label: "S3 Glacier"]
+}
+
+// --- ANALYTICS & WAREHOUSE LAYER ---
+Analytics Warehouse [icon: database, color: red] {
+  Redshift Company A [icon: aws-redshift, label: "Redshift (A)"]
+  Redshift Company B [icon: aws-redshift, label: "Redshift (B)"]
+  Redshift Company C [icon: aws-redshift, label: "Redshift (C)"]
+  Aurora Company A [icon: aws-aurora, label: "Aurora (A)"]
+  Aurora Company B [icon: aws-aurora, label: "Aurora (B)"]
+  Aurora Company C [icon: aws-aurora, label: "Aurora (C)"]
+  DynamoDB Cache [icon: aws-dynamodb, label: "DynamoDB Cache"]
+  Glue Catalog [icon: aws-glue, label: "Glue Catalog"]
+}
+
+// --- KNOWLEDGE & SEMANTIC LAYER ---
+Knowledge Semantic [icon: book-open, color: orange] {
+  Pinecone A [icon: pinecone, label: "Pinecone (A)"]
+  Pinecone B [icon: pinecone, label: "Pinecone (B)"]
+  Pinecone C [icon: pinecone, label: "Pinecone (C)"]
+  Milvus [icon: milvus, label: "Milvus (future)"]
+  Aurora Metadata [icon: aws-aurora, label: "Aurora Metadata"]
+  Data Catalog [icon: book, label: "Data Catalog"]
+}
+
+// --- ORCHESTRATION & COMPUTE LAYER ---
+Orchestration Compute [icon: cpu, color: green] {
+  Lambda Tool Executor [icon: aws-lambda, label: "Tool Executor"]
+  EventBridge Orchestration [icon: aws-eventbridge, label: "EventBridge"]
+  Bedrock Agent Core [icon: aws-bedrock, label: "Bedrock Agent Core"]
+  Step Functions [icon: aws-step-functions, label: "Step Functions"]
+}
+
+// --- APPLICATION / INTEGRATION LAYER ---
+Application Integration [icon: api, color: purple] {
+  API Gateway [icon: aws-api-gateway]
+  Approval Workflow [icon: check-square, label: "Approval Workflow"]
+  SQS [icon: aws-sqs]
+  SNS [icon: aws-sns]
+}
+
+// --- PRESENTATION LAYER ---
+Presentation [icon: monitor, color: blue] {
+  Analytics UI [icon: bar-chart-2, label: "Power BI/QuickSight"]
+  Agent Chat UI [icon: message-circle, label: "Agent Chat (React)"]
+  Voice QnA [icon: mic, label: "Voice/Natural Q&A"]
+}
+
+// --- SECURITY & COMPLIANCE (Sidecar, overlays all layers) ---
+Security Compliance [icon: shield, color: red] {
+  Cognito [icon: aws-cognito]
+  IAM [icon: aws-iam]
+  KMS [icon: aws-kms]
+  Secrets Manager [icon: aws-secrets-manager]
+  RLS CLS [icon: lock, label: "RLS/CLS"]
+  Audit Logging [icon: file-text, label: "Audit Logging"]
+  CloudTrail [icon: aws-cloudtrail]
+  VPC Security Group [icon: aws-vpc, label: "VPC/SG"]
+}
+
+// --- OBSERVABILITY & DR (Sidecar, overlays all layers) ---
+Observability DR [icon: activity, color: yellow] {
+  CloudWatch [icon: aws-cloudwatch]
+  "X-Ray" [icon: aws-x-ray]
+  Alarms [icon: bell, label: "Alarms"]
+  Backup Restore [icon: refresh-cw, label: "Backup/Restore"]
+  DR Region [icon: globe, label: "DR Region"]
+}
+
+// --- USER PERSONAS ---
+Analyst User [icon: user, label: "Analyst"]
+Manager User [icon: user-check, label: "Manager"]
+
+// --- CONNECTIONS: DATA FLOW & AGENT ORCHESTRATION ---
+
+// External Sources → Ingestion
+
+// Ingestion → S3 Landing
+Glue > Lambda Ingest
+Lambda Ingest > S3 Company A: ingest data
+Lambda Ingest > S3 Company B: ingest data
+Lambda Ingest > S3 Company C: ingest data
+
+// S3 Landing → EventBridge for ETL
+
+// EventBridge → Transform → S3 Cleaned/Curated
+EventBridge Ingest > Lambda Ingest: trigger ETL
+Lambda Ingest > S3 Company A: write cleaned/curated
+Lambda Ingest > S3 Company B: write cleaned/curated
+Lambda Ingest > S3 Company C: write cleaned/curated
+
+// S3 → Analytics/Warehouse
+S3 Company A > Redshift Company A: load curated
+S3 Company B > Redshift Company B: load curated
+S3 Company C > Redshift Company C: load curated
+S3 Company A > Aurora Company A: load metadata/audit
+S3 Company B > Aurora Company B: load metadata/audit
+S3 Company C > Aurora Company C: load metadata/audit
+
+// S3 Knowledge Base → Knowledge Layer
+Lambda Ingest > Pinecone A: embed & upsert [color: orange]
+Lambda Ingest > Pinecone B: embed & upsert [color: orange]
+Lambda Ingest > Pinecone C: embed & upsert [color: orange]
+
+// Redshift/Aurora → Knowledge Layer
+Redshift Company A > Aurora Metadata
+Redshift Company B > Aurora Metadata
+Redshift Company C > Aurora Metadata
+
+// Redshift/Aurora → Data Catalog
+Redshift Company A > Data Catalog
+Redshift Company B > Data Catalog
+Redshift Company C > Data Catalog
+
+// Analytics/Warehouse → DynamoDB Cache
+Redshift Company A > DynamoDB Cache: cache metrics
+Redshift Company B > DynamoDB Cache: cache metrics
+Redshift Company C > DynamoDB Cache: cache metrics
+
+// --- AGENT ORCHESTRATION PATHS ---
+
+// User → API Gateway
+Analyst User > API Gateway
+Manager User > API Gateway
+
+// API Gateway → Bedrock Agent Core
+
+// Bedrock Agent Core → Lambda Tool Executor
+Bedrock Agent Core > Lambda Tool Executor: tool call
+
+// Lambda Tool Executor → SQL Tool → Redshift
+
+// Lambda Tool Executor → Vector Tool → Pinecone
+Lambda Tool Executor > Pinecone A: vector search [color: blue]
+Lambda Tool Executor > Pinecone B: vector search [color: green]
+Lambda Tool Executor > Pinecone C: vector search [color: orange]
+
+// Lambda Tool Executor → Scenario Tool → Redshift/Aurora
+
+// Lambda Tool Executor > DynamoDB Cache: cache results
+
+// Lambda Tool Executor > Audit Logging
+
+// Bedrock Agent Core > Step Functions: approval workflow
+Bedrock Agent Core > Step Functions: approval
+
+// API Gateway > Presentation Layer
+
+// --- SECURITY & COMPLIANCE ENFORCEMENT ---
+
+// Cognito → API Gateway: JWT auth
+
+// API Gateway > IAM: role assumption
+
+// IAM > Lambda Tool Executor: scoped execution
+
+// KMS > S3 Company A: encrypt
+
+// Secrets Manager > Lambda Tool Executor: credentials
+
+// RLS CLS > Redshift Company A: enforce RLS
+
+// Audit Logging > Aurora Company A: store logs
+// Audit Logging > Aurora Company B: store logs
+// Audit Logging > Aurora Company C: store logs
+
+// CloudTrail > S3 Glacier: archive logs
+
+// VPC Security Group > All compute/storage: restrict access
+
+// --- OBSERVABILITY & DR CONNECTIONS ---
+
+// CloudWatch/X-Ray/Alarms monitor all compute and storage
+CloudWatch > Lambda Tool Executor: monitor
+CloudWatch > API Gateway: monitor
+CloudWatch > Bedrock Agent Core: monitor
+
+"X-Ray" > Lambda Tool Executor: trace
+"X-Ray" > API Gateway: trace
+"X-Ray" > Bedrock Agent Core: trace
+
+Alarms > CloudWatch: alert
+
+// Backup/Restore flows
+
+// DR Region (multi-region failover)
+Redshift Company A --> DR Region: snapshot/restore
+Redshift Company B --> DR Region: snapshot/restore
+Redshift Company C --> DR Region: snapshot/restore
+Aurora Company A --> DR Region: replica/failover
+Aurora Company B --> DR Region: replica/failover
+Aurora Company C --> DR Region: replica/failover
+
+// --- MULTI-TENANCY & ISOLATION (Explicit) ---
+
+// Each company/tenant has isolated S3, Redshift, Aurora, Pinecone, IAM role
+// All tool calls and queries include tenant context, enforced by IAM/RLS
+
+// --- END OF DIAGRAM ---
+API Gateway > Presentation
+Company A > Glue
+Company B > Glue
+Company C > Glue
+Data Lake Storage --> Observability DR: cross-region replication
+Application Integration > Orchestration Compute
+Application Integration > Security Compliance: assume role
+Orchestration Compute > Security Compliance: log tool use
+Security Compliance > Application Integration: JWT
+EventBridge Ingest < S3 Company A: new data event
+EventBridge Ingest < S3 Company B: new data event
+EventBridge Ingest < S3 Company C: new data event
+Lambda Ingest < S3 Knowledge Base: document upload
+Redshift Company A < Lambda Tool Executor: SQL tool
+Redshift Company B < Lambda Tool Executor: SQL tool
+Redshift Company C < Lambda Tool Executor: SQL tool
+Redshift Company A < Lambda Tool Executor: scenario data
+Aurora Company A < Lambda Tool Executor: scenario metadata
+Redshift Company B < Lambda Tool Executor: scenario data
+Aurora Company B < Lambda Tool Executor: scenario metadata
+Redshift Company C < Lambda Tool Executor: scenario data
+Aurora Company C < Lambda Tool Executor: scenario metadata
+DynamoDB Cache < Lambda Tool Executor: cache agent results
+S3 Company B < KMS: encrypt
+S3 Company C < KMS: encrypt
+Aurora Company A < KMS: encrypt
+Aurora Company B < KMS: encrypt
+Aurora Company C < KMS: encrypt
+Redshift Company A < KMS: encrypt
+Redshift Company B < KMS: encrypt
+Redshift Company C < KMS: encrypt
+Redshift Company B < RLS CLS: enforce RLS
+Redshift Company C < RLS CLS: enforce RLS
+Aurora Company A < RLS CLS: enforce RLS
+Aurora Company B < RLS CLS: enforce RLS
+Aurora Company C < RLS CLS: enforce RLS
+Aurora Company A < Audit Logging: store
+Aurora Company B < Audit Logging: store
+Aurora Company C < Audit Logging: store
+S3 Glacier < CloudTrail: archive
+Redshift Company A < VPC Security Group: restrict
+Redshift Company B < VPC Security Group: restrict
+Redshift Company C < VPC Security Group: restrict
+Aurora Company A < VPC Security Group: restrict
+Aurora Company B < VPC Security Group: restrict
+Aurora Company C < VPC Security Group: restrict
+Redshift Company A < CloudWatch: monitor
+Redshift Company B < CloudWatch: monitor
+Redshift Company C < CloudWatch: monitor
+Aurora Company A < CloudWatch: monitor
+Aurora Company B < CloudWatch: monitor
+Aurora Company C < CloudWatch: monitor
+Glue < CloudWatch: monitor
+Redshift Company A < Backup Restore: backup
+Redshift Company B < Backup Restore: backup
+Redshift Company C < Backup Restore: backup
+Aurora Company A < Backup Restore: backup
+Aurora Company B < Backup Restore: backup
+Aurora Company C < Backup Restore: backup

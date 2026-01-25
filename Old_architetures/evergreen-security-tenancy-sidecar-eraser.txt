@@ -1,0 +1,42 @@
+title Evergreen AI Security Tenancy Sidecar Overlay
+
+Identity and Access [icon: shield, color: red] {
+  Cognito [icon: aws-cognito]
+  IAM Roles [icon: aws-iam, label: "Per Tenant Roles"]
+  Tenant Context [icon: key, label: "tenant_id"]
+}
+
+Isolation Controls [icon: lock, color: red] {
+  S3 Prefix Isolation [icon: aws-s3]
+  Redshift Schemas Views [icon: aws-redshift]
+  Aurora RLS [icon: aws-aurora]
+  Pinecone Namespaces [icon: pinecone]
+  VPC SG [icon: aws-vpc, label: "Network Isolation"]
+}
+
+Secrets and Encryption [icon: lock, color: gray] {
+  KMS [icon: aws-kms]
+  Secrets Manager [icon: aws-secrets-manager]
+}
+
+Audit and Compliance [icon: file-text, color: orange] {
+  Audit Logs [icon: file-text]
+  Lineage Store [icon: file-text]
+  CloudTrail [icon: aws-cloudtrail]
+  Glacier Archive [icon: aws-s3-glacier, label: "Immutable Archive"]
+}
+
+// Overlay flows
+Cognito > IAM Roles: authn authz
+IAM Roles > Tenant Context: scope
+Tenant Context > S3 Prefix Isolation: enforce
+Tenant Context > Redshift Schemas Views: enforce
+Tenant Context > Aurora RLS: enforce
+Tenant Context > Pinecone Namespaces: enforce
+Secrets Manager > KMS: encrypt
+KMS > S3 Prefix Isolation: encrypt at rest
+KMS > Redshift Schemas Views: encrypt at rest
+KMS > Aurora RLS: encrypt at rest
+Audit Logs > Lineage Store: provenance
+CloudTrail > Audit Logs: control plane audit
+Audit Logs > Glacier Archive: retention

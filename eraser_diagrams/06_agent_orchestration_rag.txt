@@ -1,0 +1,102 @@
+title Evergreen.AI Agent Orchestration & RAG Flow
+
+// --- TENANTS ---
+Tenants [icon: building, color: gray] {
+  Company A [icon: briefcase, label: "Company A"]
+  Company B [icon: briefcase, label: "Company B"]
+  Company C [icon: briefcase, label: "Company C"]
+}
+
+// --- USER ENTRY ---
+User [icon: user] {
+  Analyst [icon: user, label: "Analyst (Company A/B/C) Query"]
+}
+
+// --- API + ROUTING ---
+API Layer [icon: api, color: purple] {
+  API Gateway [icon: aws-api-gateway, label: "Amazon API Gateway"]
+  Lambda Router [icon: aws-lambda, label: "AWS Lambda (Request Router)"]
+}
+
+// --- SECURITY CONTEXT ---
+Security Context [icon: shield, color: red] {
+  IAM Role [icon: aws-iam, label: "AWS IAM Role (AssumeRole)"]
+}
+
+// --- AGENTS ---
+Agents [icon: bot, color: yellow] {
+  Bedrock AgentCore [icon: aws-bedrock, label: "Amazon Bedrock AgentCore (Supervisor)"]
+  Bedrock Guardrails [icon: shield, label: "Amazon Bedrock Guardrails"]
+  Diligence Agent [icon: search]
+  Scenario Agent [icon: activity]
+  Value Agent [icon: trending-up]
+}
+
+// --- TOOL EXECUTION ---
+Tooling [icon: package, color: blue] {
+  SQL Tool [icon: aws-lambda, label: "AWS Lambda (Amazon Redshift Query)"]
+  RAG Tool [icon: aws-lambda, label: "AWS Lambda (RAG Retrieval)"]
+  Benchmark Tool [icon: aws-lambda, label: "AWS Lambda (Peer Comparison)"]
+  Scenario Tool [icon: aws-lambda, label: "AWS Lambda (Scenario Modeling)"]
+  Anomaly Tool [icon: aws-lambda, label: "AWS Lambda (Anomaly Detection)"]
+}
+
+// --- DATA SOURCES ---
+Data Stores [icon: database, color: red] {
+  Redshift [icon: aws-redshift, label: "Amazon Redshift"]
+  Aurora [icon: aws-aurora, label: "Amazon Aurora PostgreSQL (Audit Log)"]
+  Bedrock KB [icon: aws-bedrock, label: "Amazon Bedrock Knowledge Bases"]
+  OpenSearch Vector [icon: aws-opensearch, label: "Amazon OpenSearch Serverless (Vector Engine)"]
+}
+
+// --- DOCUMENT INGESTION ---
+Document Flow [icon: file-text, color: orange] {
+  S3 Docs [icon: aws-s3, label: "Amazon S3 (Documents)"]
+}
+
+// --- OUTPUTS ---
+Outputs [icon: file-text, color: green] {
+  S3 Reports [icon: aws-s3, label: "Amazon S3 (Briefs + Citations)"]
+}
+
+// --- APPROVAL ---
+Approval [icon: check-square, color: green] {
+  Step Functions [icon: aws-step-functions, label: "AWS Step Functions (Human Approval)"]
+  Analyst Review [icon: user-check]
+}
+
+// --- CONNECTIONS ---
+Company A > API Gateway: "Tenant Context"
+Company B > API Gateway: "Tenant Context"
+Company C > API Gateway: "Tenant Context"
+Analyst > API Gateway: "Query"
+API Gateway > Lambda Router: "JWT + tenant_id"
+Lambda Router > Bedrock AgentCore: "Route Intent"
+Bedrock AgentCore > Diligence Agent: "Profile"
+Bedrock AgentCore > Scenario Agent: "Model"
+Bedrock AgentCore > Value Agent: "Benchmark"
+Bedrock AgentCore > Bedrock Guardrails: "Output Policy"
+Bedrock AgentCore > SQL Tool: "Tool Call"
+Bedrock AgentCore > RAG Tool: "Tool Call"
+Bedrock AgentCore > Benchmark Tool: "Tool Call"
+Bedrock AgentCore > Scenario Tool: "Tool Call"
+Bedrock AgentCore > Anomaly Tool: "Tool Call"
+API Gateway > IAM Role: "AssumeRole"
+IAM Role > SQL Tool: "Scoped Access"
+IAM Role > RAG Tool: "Scoped Access"
+IAM Role > Benchmark Tool: "Scoped Access"
+IAM Role > Scenario Tool: "Scoped Access"
+IAM Role > Anomaly Tool: "Scoped Access"
+SQL Tool > Redshift: "Tenant-Scoped SQL"
+RAG Tool > Bedrock KB: "Retrieve"
+Benchmark Tool > Redshift: "Peer Metrics"
+SQL Tool > Aurora: "Audit Entry"
+RAG Tool > Aurora: "Audit Entry"
+Benchmark Tool > Aurora: "Audit Entry"
+Scenario Tool > Aurora: "Audit Entry"
+Anomaly Tool > Aurora: "Audit Entry"
+Bedrock AgentCore > Step Functions: "Approval Workflow"
+Step Functions > Analyst Review: "Approve / Revise"
+Analyst Review > API Gateway: "Decision"
+S3 Docs > Bedrock KB: "KB Ingest"
+Step Functions > S3 Reports: "Approved Output"

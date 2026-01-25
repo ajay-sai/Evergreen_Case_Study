@@ -1,0 +1,121 @@
+title Evergreen.AI Container Architecture (C4 L2)
+
+// --- EXTERNAL SOURCES ---
+External Sources [icon: building, color: gray] {
+  Company A [icon: briefcase, label: "Company A (ERP / CRM / HRIS)"]
+  Company B [icon: briefcase, label: "Company B (ERP / CRM / HRIS)"]
+  Company C [icon: briefcase, label: "Company C (ERP / CRM / HRIS)"]
+}
+
+// --- INGESTION LAYER ---
+Ingestion Layer [icon: upload-cloud, color: purple] {
+  AWS Glue [icon: aws-glue, label: "AWS Glue"]
+  Lambda Ingest [icon: aws-lambda, label: "AWS Lambda (Ingestion)"]
+  EventBridge [icon: aws-eventbridge, label: "Amazon EventBridge"]
+}
+
+// --- DATA LAKE & CATALOG ---
+Data Lake & Catalog [icon: aws-s3, color: blue] {
+  S3 Bronze [icon: aws-s3, label: "Amazon S3 (Raw)"]
+  S3 Silver [icon: aws-s3, label: "Amazon S3 (Processed)"]
+  S3 Gold [icon: aws-s3, label: "Amazon S3 (Curated)"]
+  Glue Catalog [icon: aws-glue, label: "AWS Glue Data Catalog"]
+}
+
+// --- WAREHOUSE ---
+Analytics Warehouse [icon: database, color: red] {
+  Aurora PostgreSQL [icon: aws-aurora, label: "Amazon Aurora PostgreSQL (RLS)" ]
+  Redshift [icon: aws-redshift, label: "Amazon Redshift (RLS Views)" ]
+  DynamoDB Cache [icon: aws-dynamodb, label: "Amazon DynamoDB (Metrics Cache)"]
+  Metric Catalog [icon: aws-aurora, label: "Aurora Metric Catalog"]
+  Audit Log [icon: aws-aurora, label: "Aurora audit_log (immutable)"]
+}
+
+// --- KNOWLEDGE / RAG ---
+Knowledge Layer [icon: book-open, color: orange] {
+  S3 Docs [icon: aws-s3, label: "Amazon S3 (Documents)"]
+  Bedrock KB [icon: aws-bedrock, label: "Amazon Bedrock Knowledge Bases"]
+  OpenSearch Vector [icon: aws-opensearch, label: "Amazon OpenSearch Serverless (Vector Engine)"]
+}
+
+// --- AGENTS & TOOLS ---
+Agent Orchestration [icon: bot, color: yellow] {
+  Bedrock AgentCore [icon: aws-bedrock, label: "Amazon Bedrock AgentCore"]
+  Bedrock Guardrails [icon: shield, label: "Amazon Bedrock Guardrails"]
+  Lambda Tools [icon: aws-lambda, label: "AWS Lambda (Tool Executors)"]
+  Step Functions [icon: aws-step-functions, label: "AWS Step Functions (Human Approval)"]
+}
+
+// --- API & APPS ---
+API & Apps [icon: api, color: purple] {
+  API Gateway [icon: aws-api-gateway, label: "Amazon API Gateway"]
+  Analyst Portal [icon: react, label: "Analyst UI"]
+  Dashboard [icon: bar-chart-2, label: "Amazon QuickSight / Power BI"]
+}
+
+// --- SECURITY & OBSERVABILITY (SIDECARS) ---
+Security [icon: shield, color: red] {
+  Cognito [icon: aws-cognito, label: "Amazon Cognito"]
+  IAM [icon: aws-iam, label: "AWS Identity and Access Management (IAM)"]
+  KMS [icon: aws-kms, label: "AWS Key Management Service (KMS)"]
+  Secrets Manager [icon: aws-secrets-manager, label: "AWS Secrets Manager"]
+  VPC Endpoints [icon: aws-vpc-endpoint, label: "AWS PrivateLink (VPC Endpoints)"]
+}
+
+Observability [icon: activity, color: green] {
+  CloudWatch [icon: aws-cloudwatch, label: "Amazon CloudWatch"]
+  CloudTrail [icon: aws-cloudtrail, label: "AWS CloudTrail"]
+  X-Ray [icon: aws-x-ray, label: "AWS X-Ray"]
+}
+
+// --- CONNECTIONS ---
+Company A > AWS Glue: "Extract"
+Company B > AWS Glue: "Extract"
+Company C > AWS Glue: "Extract"
+EventBridge > Lambda Ingest: "Schedule"
+Lambda Ingest > AWS Glue: "Transform"
+Lambda Ingest > S3 Bronze: "Raw"
+S3 Bronze > S3 Silver: "Clean"
+S3 Silver > S3 Gold: "Curated"
+AWS Glue > Glue Catalog: "Catalog Schemas"
+S3 Bronze > Glue Catalog: "Crawl"
+S3 Silver > Glue Catalog: "Crawl"
+S3 Gold > Glue Catalog: "Crawl"
+S3 Gold > Redshift: "Load"
+S3 Gold > Aurora PostgreSQL: "Metadata + Audit"
+S3 Docs > Bedrock KB: "Ingest"
+Bedrock KB > OpenSearch Vector: "KB Backend"
+Aurora PostgreSQL > Metric Catalog: "Definitions"
+Metric Catalog > Redshift: "Schemas"
+Redshift > DynamoDB Cache: "Cache Metrics"
+Lambda Tools > Audit Log: "Audit Entry"
+API Gateway > Bedrock AgentCore: "Agent Request"
+Bedrock AgentCore > Lambda Tools: "Tool Calls"
+Lambda Tools > Redshift: "Query"
+Lambda Tools > OpenSearch Vector: "Vector Search"
+Bedrock AgentCore > Bedrock Guardrails: "Output Policy"
+Bedrock AgentCore > Step Functions: "Approval"
+Audit Log > Aurora PostgreSQL: "Append-Only"
+API Gateway > Analyst Portal: "Results"
+API Gateway > Dashboard: "Metrics"
+Cognito > API Gateway: "JWT Auth"
+IAM > Lambda Tools: "Scoped Access"
+Secrets Manager > Lambda Ingest: "Credentials"
+Secrets Manager > Lambda Tools: "Credentials"
+VPC Endpoints > Lambda Ingest: "Private Access"
+VPC Endpoints > Lambda Tools: "Private Access"
+VPC Endpoints > Redshift: "Private Connectivity"
+VPC Endpoints > Aurora PostgreSQL: "Private Connectivity"
+VPC Endpoints > S3 Bronze: "Private Access"
+VPC Endpoints > S3 Silver: "Private Access"
+VPC Endpoints > S3 Gold: "Private Access"
+VPC Endpoints > S3 Docs: "Private Access"
+KMS > S3 Bronze: "Encrypt"
+KMS > S3 Silver: "Encrypt"
+KMS > S3 Gold: "Encrypt"
+KMS > S3 Docs: "Encrypt"
+KMS > Redshift: "Encrypt"
+KMS > Aurora PostgreSQL: "Encrypt"
+Lambda Tools > CloudWatch: "Logs"
+Security > CloudTrail: "API Audit"
+API Gateway > X-Ray: "Tracing"

@@ -1,0 +1,90 @@
+title Evergreen AI Executive Layered Architecture PE Data AI MVP
+
+// L1 External
+External Sources [icon: building, color: gray] {
+  Portfolio Companies [icon: briefcase, label: "ERP CRM HRIS Files"]
+}
+
+// L2 Ingestion
+Ingestion & Integration [icon: plug, color: purple] {
+  Glue Connectors [icon: aws-glue]
+  EventBridge [icon: aws-eventbridge]
+  Lambda Ingest [icon: aws-lambda]
+  Canonical Model [icon: layers, label: "Unified Metrics"]
+}
+
+// L3 Data Lake
+Data Lake & Storage [icon: aws-s3, color: blue] {
+  S3 Raw [icon: aws-s3]
+  S3 Processed [icon: aws-s3]
+  S3 Curated [icon: aws-s3]
+  S3 Docs [icon: aws-s3, label: "Knowledge Base"]
+}
+
+// L4 Warehouse
+Analytics Warehouse [icon: database, color: red] {
+  Redshift [icon: aws-redshift, label: "Tenant Schemas Views"]
+  Aurora [icon: aws-aurora, label: "Audit and Metadata"]
+  DynamoDB Cache [icon: aws-dynamodb]
+}
+
+// L5 Knowledge
+Knowledge & Semantic [icon: book-open, color: orange] {
+  Bedrock Embeddings [icon: aws-bedrock]
+  Pinecone [icon: pinecone, label: "Tenant Namespaces"]
+  Bedrock KB [icon: aws-bedrock, label: "Knowledge Bases"]
+}
+
+// L6 Agents
+AI Agents & Orchestration [icon: bot, color: yellow] {
+  Bedrock Agent Core [icon: aws-bedrock]
+  Diligence Agent [icon: search]
+  Scenario Agent [icon: activity]
+  Value Creation Agent [icon: trending-up]
+  Tool Executor [icon: aws-lambda]
+  Step Functions [icon: aws-step-functions, label: "Approval"]
+}
+
+// L7 App UI
+Application and Presentation [icon: monitor, color: blue] {
+  API Gateway [icon: aws-api-gateway]
+  Analyst Portal [icon: react]
+  Analytics UI [icon: bar-chart-2, label: "Power BI QuickSight"]
+  Brief Generator [icon: file-text]
+}
+
+// L8 Security Obs
+Security and Compliance [icon: shield, color: red] {
+  Cognito [icon: aws-cognito]
+  IAM [icon: aws-iam]
+  KMS [icon: aws-kms]
+  Tenant Isolation [icon: lock, label: "Cognito IAM RLS CLS"]
+  Audit Logs [icon: file-text]
+}
+
+Observability and DR [icon: activity, color: green] {
+  CloudWatch [icon: aws-cloudwatch]
+  XRay [icon: aws-x-ray]
+  Alarms [icon: bell]
+  DR Region [icon: globe]
+}
+
+// Primary flow
+Portfolio Companies --> Glue Connectors: ingest
+Glue Connectors > S3 Raw: land data
+S3 Raw > S3 Processed: clean
+S3 Processed > S3 Curated: unify
+S3 Curated > Redshift: analytics
+S3 Curated > Aurora: audit metadata
+S3 Docs > Bedrock KB: docs
+Bedrock KB > Pinecone: vectors
+API Gateway > Bedrock Agent Core: requests
+Bedrock Agent Core > Tool Executor: tool calls
+Tool Executor > Redshift: SQL query
+Tool Executor > Pinecone: vector search
+Bedrock Agent Core > Step Functions: human approval
+Bedrock Agent Core > Brief Generator: outputs
+Brief Generator > Analyst Portal: briefs
+Analyst Portal > API Gateway: queries
+Cognito > API Gateway: auth
+CloudWatch > Alarms: monitoring

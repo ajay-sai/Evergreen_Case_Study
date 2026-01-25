@@ -1,0 +1,57 @@
+title Evergreen.AI Observability & Audit Trail
+
+// --- TENANTS ---
+Tenants [icon: building, color: gray] {
+  Company A [icon: briefcase, label: "Company A"]
+  Company B [icon: briefcase, label: "Company B"]
+  Company C [icon: briefcase, label: "Company C"]
+}
+
+// --- OBSERVABILITY ---
+Observability [icon: activity, color: green] {
+  CloudWatch Logs [icon: aws-cloudwatch, label: "Amazon CloudWatch Logs"]
+  CloudWatch Metrics [icon: aws-cloudwatch, label: "Amazon CloudWatch Metrics"]
+  X-Ray [icon: aws-x-ray, label: "AWS X-Ray"]
+  Alarms [icon: bell, label: "Amazon CloudWatch Alarms"]
+  Tenant Tags [icon: tag, label: "tenant_id Tags"]
+  SNS [icon: aws-sns, label: "Amazon SNS (Alerts)"]
+}
+
+// --- AUDIT ---
+Audit & Compliance [icon: clipboard, color: purple] {
+  CloudTrail [icon: aws-cloudtrail, label: "AWS CloudTrail"]
+  Aurora Audit Log [icon: aws-aurora, label: "Amazon Aurora PostgreSQL audit_log (immutable)"]
+  S3 Audit Archive [icon: aws-s3, label: "Amazon S3 (Immutable Archive)"]
+  S3 Object Lock [icon: lock, label: "S3 Object Lock (WORM)"]
+}
+
+// --- MONITORED SERVICES ---
+Services [icon: aws, color: blue] {
+  API Gateway [icon: aws-api-gateway, label: "Amazon API Gateway"]
+  Lambda [icon: aws-lambda, label: "AWS Lambda"]
+  Redshift [icon: aws-redshift, label: "Amazon Redshift"]
+  Aurora [icon: aws-aurora, label: "Amazon Aurora PostgreSQL"]
+  Bedrock [icon: aws-bedrock, label: "Amazon Bedrock"]
+}
+
+// --- CONNECTIONS ---
+Company A > API Gateway: "Tenant Activity"
+Company B > API Gateway: "Tenant Activity"
+Company C > API Gateway: "Tenant Activity"
+API Gateway > CloudWatch Logs: "Request Logs"
+Lambda > CloudWatch Logs: "Execution Logs"
+Redshift > CloudWatch Logs: "Query Logs"
+Aurora > CloudWatch Logs: "DB Logs"
+Bedrock > CloudWatch Metrics: "Token + Latency"
+Tenant Tags > CloudWatch Logs: "Annotate"
+Tenant Tags > CloudWatch Metrics: "Annotate"
+CloudWatch Metrics > Alarms: "Threshold Alerts"
+Alarms > SNS: "Notify"
+API Gateway > X-Ray: "Trace Segments"
+Lambda > X-Ray: "Trace Segments"
+Redshift > X-Ray: "Trace Segments"
+Aurora > X-Ray: "Trace Segments"
+CloudTrail > S3 Audit Archive: "Control Plane Logs"
+S3 Audit Archive > S3 Object Lock: "Immutable Storage"
+Lambda > Aurora Audit Log: "Agent + Tool Audit"
+API Gateway > Aurora Audit Log: "User Access"

@@ -1,0 +1,75 @@
+title Evergreen.AI Data Ingestion Flow
+
+// --- SOURCES ---
+Portfolio Sources [icon: building, color: gray] {
+  Company A [icon: sap, label: "SAP / OData"]
+  Company B [icon: netsuite, label: "NetSuite API"]
+  Company C [icon: file-text, label: "CSV / Files"]
+}
+
+// --- INGESTION ---
+Ingestion [icon: upload-cloud, color: purple] {
+  Secrets Manager [icon: aws-secrets-manager, label: "AWS Secrets Manager (Credentials)"]
+  EventBridge [icon: aws-eventbridge, label: "Amazon EventBridge (Scheduled + Event)"]
+  Lambda ETL [icon: aws-lambda, label: "AWS Lambda (ETL Orchestrator)"]
+  Glue Jobs [icon: aws-glue, label: "AWS Glue (Schema + Transform)"]
+  Glue Catalog [icon: aws-glue, label: "AWS Glue Data Catalog"]
+  DLQ [icon: aws-sqs, label: "Amazon SQS (DLQ)"]
+  Data Quality [icon: check-circle, label: "DQ Checks"]
+}
+
+// --- STORAGE ---
+S3 Zones [icon: aws-s3, color: blue] {
+  S3 Raw [icon: aws-s3, label: "Amazon S3 (s3://data/raw/{tenant}/)"]
+  S3 Processed [icon: aws-s3, label: "Amazon S3 (s3://data/processed/{tenant}/)"]
+  S3 Curated [icon: aws-s3, label: "Amazon S3 (s3://data/curated/{tenant}/)"]
+  S3 Versioning [icon: layers, label: "Iceberg / Versioned Data"]
+  S3 Glacier [icon: aws-s3-glacier, label: "Amazon S3 Glacier (Archive)"]
+}
+
+// --- WAREHOUSE ---
+Analytics [icon: database, color: red] {
+  Redshift [icon: aws-redshift, label: "Amazon Redshift (Curated Metrics)"]
+  Aurora [icon: aws-aurora, label: "Amazon Aurora PostgreSQL (Metadata + Audit)"]
+}
+
+// --- DOCUMENT INGESTION ---
+Document Flow [icon: file-text, color: orange] {
+  S3 Docs [icon: aws-s3, label: "Amazon S3 (Documents)"]
+  Bedrock KB [icon: aws-bedrock, label: "Amazon Bedrock Knowledge Bases"]
+  OpenSearch Vector [icon: aws-opensearch, label: "Amazon OpenSearch Serverless (Vector Engine)"]
+}
+
+// --- SECURITY ---
+Security [icon: shield, color: red] {
+  KMS [icon: aws-kms, label: "AWS KMS"]
+  IAM Role [icon: aws-iam, label: "AWS IAM Role (Scoped Access)"]
+  VPC Endpoints [icon: aws-vpc-endpoint, label: "AWS PrivateLink (VPC Endpoints)"]
+}
+
+// --- CONNECTIONS ---
+Company A > Lambda ETL: "API Extract"
+Company B > Lambda ETL: "API Extract"
+Company C > Lambda ETL: "File Upload"
+Secrets Manager > Lambda ETL: "Rotate Secrets"
+EventBridge > Lambda ETL: "Schedule Trigger"
+Lambda ETL > Glue Jobs: "Transform"
+Glue Jobs > Glue Catalog: "Schema + Lineage"
+Lambda ETL > DLQ: "Failures"
+Glue Jobs > S3 Raw: "Raw Load"
+S3 Raw > S3 Processed: "Clean & Normalize"
+S3 Processed > S3 Curated: "Conform to Canonical"
+Data Quality > S3 Curated: "Validated Output"
+Data Quality > Aurora: "DQ Metrics"
+S3 Curated > Redshift: "Load Metrics"
+S3 Curated > Aurora: "Audit Metadata"
+S3 Curated > S3 Versioning: "Versioned Snapshots"
+S3 Versioning > S3 Glacier: "Archive"
+KMS > S3 Raw: "Encrypt"
+KMS > S3 Processed: "Encrypt"
+KMS > S3 Curated: "Encrypt"
+KMS > S3 Docs: "Encrypt"
+VPC Endpoints > Lambda ETL: "Private Access"
+IAM Role > Lambda ETL: "Scoped Access"
+S3 Docs > Bedrock KB: "KB Ingest"
+Bedrock KB > OpenSearch Vector: "KB Backend"

@@ -1,0 +1,287 @@
+title Evergreen.AI Multi-Tenant PE Data Platform Architecture
+
+// 1. External Data Sources Layer
+ExternalSources [icon: database, color: gray] {
+  PortfolioCompanies [icon: briefcase] {
+    CompanyA [icon: netsuite, label: "Company A (NetSuite GL, Salesforce CRM, HR)"]
+    CompanyB [icon: sap, label: "Company B (SAP, Custom GL, Workday)"]
+    CompanyC [icon: netsuite, label: "Company C (NetSuite, CSV Exports, Stripe)"]
+  }
+}
+
+// 2. Integration & Ingestion Layer
+IngestionLayer [icon: upload-cloud, color: blue] {
+  DataCollection [icon: server] {
+    GlueConnectors [icon: aws-glue, label: "AWS Glue Connectors"]
+    EventBridgeIngest [icon: aws-eventbridge, label: "EventBridge Rules"]
+    LambdaIngest [icon: aws-lambda, label: "Lambda Ingestion Orchestrator"]
+    VPCEndpoints [icon: aws-vpc-endpoint, label: "VPC Endpoints"]
+  }
+  LandingZone [icon: aws-s3] {
+    S3Landing [icon: aws-s3, label: "S3 Landing Zone"]
+  }
+}
+
+// 3. Data Lake & Storage Layer
+DataLakeLayer [icon: database, color: green] {
+  DataZones [icon: layers] {
+    S3Raw [icon: aws-s3, label: "S3 Raw Zone"]
+    S3Curated [icon: aws-s3, label: "S3 Curated Zone"]
+  }
+  ETLTransformation [icon: aws-glue] {
+    GlueCatalog [icon: aws-glue, label: "Glue Data Catalog"]
+    GluePySpark [icon: aws-glue, label: "Glue ETL Jobs (PySpark)"]
+    DataQuality [icon: check-circle, label: "Data Quality Framework"]
+  }
+}
+
+// 4. Analytics & Warehouse Layer
+WarehouseLayer [icon: bar-chart-2, color: orange] {
+  PrimaryAnalyticsEngine [icon: aws-redshift] {
+    Redshift [icon: aws-redshift, label: "Amazon Redshift Cluster"]
+  }
+  TransactionalAuditStore [icon: database] {
+    Aurora [icon: aws-aurora, label: "RDS Aurora PostgreSQL"]
+  }
+  QueryOptimization [icon: zap] {
+    MetricsCache [icon: aws-dynamodb, label: "DynamoDB Metrics Cache"]
+    DataCatalog [icon: book, label: "Data Catalog & Metric Definitions"]
+  }
+}
+
+// 5. Knowledge & Semantic Layer
+KnowledgeLayer [icon: book-open, color: purple] {
+  DocumentIngestion [icon: file-text] {
+    S3Docs [icon: aws-s3, label: "S3 Documents Bucket"]
+    DocIngester [icon: aws-lambda, label: "Document Ingestion Lambda"]
+  }
+  EmbeddingVectorStore [icon: cpu] {
+    BedrockEmbeddings [icon: aws-bedrock, label: "Bedrock Embeddings API"]
+    Pinecone [icon: pinecone, label: "Pinecone Vector Store"]
+  }
+  SemanticSearchRAG [icon: search] {
+    BedrockKB [icon: aws-bedrock, label: "Bedrock Knowledge Bases"]
+    RAGPipeline [icon: aws-lambda, label: "RAG Tool Lambda"]
+  }
+}
+
+// 6. Agent & LLM Orchestration Layer
+AgentLayer [icon: bot, color: yellow] {
+  MultiAgentOrchestrator [icon: aws-bedrock] {
+    BedrockAgentCore [icon: aws-bedrock, label: "Bedrock Agents (AgentCore)"]
+    BedrockGuardrails [icon: shield, label: "Bedrock Guardrails"]
+  }
+  AgentToolRegistry [icon: package] {
+    ToolSQLQuery [icon: aws-lambda, label: "SQL Query Tool"]
+    ToolVectorSearch [icon: aws-lambda, label: "Vector Search Tool"]
+    ToolScenarioModel [icon: aws-lambda, label: "Scenario Calculator Tool"]
+    ToolAnomalyDetection [icon: aws-lambda, label: "Anomaly Detection Tool"]
+    ToolBenchmark [icon: aws-lambda, label: "Benchmark Comparison Tool"]
+  }
+}
+
+// 7. Compute & API Layer
+ComputeLayer [icon: cpu, color: blue] {
+  ServerlessCompute [icon: aws-lambda] {
+    LambdaAPIHandler [icon: aws-lambda, label: "API Handler Lambda"]
+    LambdaTools [icon: aws-lambda, label: "Tool Executor Lambdas"]
+  }
+  APIGatewayGroup [icon: aws-api-gateway] {
+    APIGateway [icon: aws-api-gateway, label: "AWS API Gateway"]
+  }
+}
+
+// 8. Identity & Security Layer
+IdentityLayer [icon: user-check, color: red] {
+  Authentication [icon: aws-cognito] {
+    CognitoUserPool [icon: aws-cognito, label: "Cognito User Pool"]
+  }
+  AuthorizationAccessControl [icon: key] {
+    IAMRoles [icon: aws-iam, label: "IAM Roles (Per Tenant)"]
+    RLSPolicies [icon: filter, label: "Row-Level Security (RLS)"]
+  }
+}
+
+// 9. Encryption & Key Management Layer
+SecurityLayer [icon: lock, color: gray] {
+  EncryptionServices [icon: aws-kms] {
+    KMS [icon: aws-kms, label: "AWS KMS"]
+    SecretsManager [icon: aws-secrets-manager, label: "AWS Secrets Manager"]
+  }
+  VPCNetworkSecurity [icon: aws-vpc] {
+    VPC [icon: aws-vpc, label: "VPC"]
+    VPCEndpointsComp [icon: aws-vpc-endpoint, label: "VPC Endpoints"]
+    SecurityGroups [icon: shield, label: "Security Groups & NACLs"]
+  }
+}
+
+// 10. Observability & Monitoring Layer
+ObservabilityLayer [icon: activity, color: green] {
+  CentralizedLogging [icon: file-text] {
+    CloudWatchLogs [icon: aws-cloudwatch, label: "CloudWatch Logs"]
+  }
+  MetricsDashboards [icon: bar-chart] {
+    CloudWatchMetrics [icon: aws-cloudwatch, label: "CloudWatch Metrics"]
+  }
+  DistributedTracing [icon: git-branch] {
+    XRay [icon: aws-x-ray, label: "AWS X-Ray"]
+  }
+  AuditComplianceLogging [icon: clipboard] {
+    CloudTrail [icon: aws-cloudtrail, label: "AWS CloudTrail"]
+    AuditTable [icon: table, label: "Application Audit Log (Aurora)"]
+  }
+}
+
+// 11. Alerting & Incident Response Layer
+AlertingLayer [icon: alert-triangle, color: orange] {
+  CloudWatchAlarms [icon: bell] {
+    CriticalAlerts [icon: alert-octagon, label: "CRITICAL Alerts"]
+    HighAlerts [icon: alert-circle, label: "HIGH Alerts"]
+    MediumAlerts [icon: info, label: "MEDIUM Alerts"]
+  }
+  IncidentResponse [icon: book-open] {
+    Runbooks [icon: book, label: "Runbooks"]
+  }
+}
+
+// 12. Data Processing & Transformation Pipeline
+TransformationPipeline [icon: shuffle, color: purple] {
+  ETLOrchestration [icon: aws-eventbridge] {
+    EventBridgeOrch [icon: aws-eventbridge, label: "EventBridge Rules"]
+  }
+  IncrementalDataRefresh [icon: refresh-cw] {
+    IncrementalSync [icon: repeat, label: "Incremental Sync Pattern"]
+  }
+  DataQualityChecks [icon: check-square] {
+    DQFramework [icon: check-square, label: "Data Quality Framework"]
+  }
+}
+
+// 13. Scalability & High Availability
+ScalabilityHA [icon: trending-up, color: blue] {
+  LambdaScaling [icon: aws-lambda] {
+    LambdaConcurrency [icon: cpu, label: "Lambda Reserved Concurrency"]
+  }
+  DatabaseScaling [icon: database] {
+    RedshiftScaling [icon: aws-redshift, label: "Redshift Cluster Scaling"]
+    AuroraScaling [icon: aws-aurora, label: "Aurora Multi-AZ"]
+  }
+  DisasterRecovery [icon: refresh-ccw] {
+    BackupStrategy [icon: archive, label: "Backup & Restore Strategy"]
+  }
+}
+
+// 14. Deployment & CI/CD
+CICD [icon: git-merge, color: green] {
+  CodeRepository [icon: github] {
+    GitRepo [icon: github, label: "GitHub Repository"]
+  }
+  CICDPipeline [icon: git-pull-request] {
+    GHActions [icon: github, label: "GitHub Actions Workflow"]
+  }
+}
+
+// 15. User Interface & Experience
+UILayer [icon: monitor, color: purple] {
+  AnalystPortal [icon: monitor] {
+    ReactApp [icon: react, label: "React Web Application"]
+  }
+  MobileResponsive [icon: smartphone] {
+    MobileUI [icon: smartphone, label: "Mobile-Optimized Views"]
+  }
+  Integrations [icon: link] {
+    TeamsIntegration [icon: microsoftteams, label: "Microsoft Teams Integration"]
+    SlackIntegration [icon: slack, label: "Slack Integration"]
+  }
+}
+
+// Connections Between Layers
+PortfolioCompanies --> DataCollection: "HTTPS / VPN"
+DataCollection > S3Landing: "Ingested files"
+S3Landing --> S3Raw: "S3 events trigger transforms"
+S3Raw > S3Curated: "ETL (dedup, conform)"
+S3Curated > Redshift: "Glue ETL loads"
+S3Curated > Aurora: "Metadata registry"
+GlueCatalog > Redshift: "Schema registration"
+GluePySpark > S3Curated: "Transform output"
+DataQuality > Aurora: "DQ metrics"
+Redshift > MetricsCache: "Query results cache"
+Aurora > DataCatalog: "Metric definitions"
+S3Docs > DocIngester: "S3 PUT triggers Lambda"
+DocIngester > BedrockEmbeddings: "Text embedding"
+BedrockEmbeddings > Pinecone: "Store vectors"
+DocIngester > Aurora: "Chunk metadata"
+Pinecone > RAGPipeline: "Vector search"
+BedrockKB > RAGPipeline: "Knowledge base retrieval"
+RAGPipeline > BedrockAgentCore: "RAG context"
+BedrockAgentCore > ToolSQLQuery: "Invoke SQL Tool"
+BedrockAgentCore > ToolVectorSearch: "Invoke Vector Search"
+BedrockAgentCore > ToolScenarioModel: "Invoke Scenario Calculator"
+BedrockAgentCore > ToolAnomalyDetection: "Invoke Anomaly Detection"
+BedrockAgentCore > ToolBenchmark: "Invoke Benchmark Tool"
+BedrockAgentCore > BedrockGuardrails: "Policy enforcement"
+ToolSQLQuery > Redshift: "Query execution"
+ToolScenarioModel > Redshift: "Base data"
+ToolAnomalyDetection > Redshift: "Metric comparison"
+ToolBenchmark > Redshift: "Cohort aggregation"
+BedrockAgentCore > LambdaAPIHandler: "Agent response"
+LambdaAPIHandler > APIGateway: "API response"
+APIGateway > ReactApp: "REST API"
+APIGateway > MobileUI: "REST API"
+LambdaAPIHandler > CognitoUserPool: "JWT validation"
+LambdaAPIHandler > IAMRoles: "Assume role"
+IAMRoles > KMS: "Decrypt keys"
+IAMRoles > SecretsManager: "Retrieve secrets"
+KMS > SecretsManager: "Encrypt secrets"
+VPC > Pinecone: "Private subnet"
+VPCEndpointsComp > CloudWatchLogs: "Private link"
+Redshift > CloudWatchLogs: "Query logs"
+Redshift > CloudWatchMetrics: "Query metrics"
+Aurora > CloudWatchLogs: "Error logs"
+Aurora > CloudWatchMetrics: "DB metrics"
+LambdaAPIHandler > CloudWatchLogs: "API logs"
+LambdaTools > CloudWatchLogs: "Tool logs"
+APIGateway > XRay: "Trace"
+CloudWatchMetrics > CloudWatchAlarms: "Metrics → Alarms"
+CloudWatchAlarms > Runbooks: "Alert triggers runbook"
+CloudTrail > AuditTable: "API audit"
+CloudWatchAlarms > GHActions: "Incident triggers hotfix deploy"
+TransformationPipeline > DataQuality: "DQ checks"
+ScalabilityHA > Redshift: "Cluster scaling"
+ScalabilityHA > Aurora: "DB scaling"
+BackupStrategy > Redshift: "Snapshots"
+BackupStrategy > Aurora: "Continuous backup"
+BackupStrategy > Pinecone: "Replication"
+GitRepo > GHActions: "CI/CD pipeline"
+GHActions > ReactApp: "Deploy"
+GHActions > MobileUI: "Deploy"
+APIGateway > Integrations: Notifications
+IAMRoles > DataZones: Scoped access
+KMS > DataZones: Encrypt at rest
+VPC > ServerlessCompute: Private subnet
+VPCEndpointsComp > DataZones: Private link
+VPCEndpointsComp > EncryptionServices: Private link
+SecurityGroups > ServerlessCompute: Allow outbound
+ScalabilityHA > ServerlessCompute: Auto-scaling
+ScalabilityHA > DataZones: S3 versioning
+BackupStrategy > DataZones: Versioning
+GHActions > ServerlessCompute: Deploy
+GHActions > AuditComplianceLogging: Monitor
+ServerlessCompute > XRay: Trace
+Pinecone < ToolVectorSearch: Vector search
+Redshift < IAMRoles: Scoped access
+Aurora < IAMRoles: Scoped access
+Pinecone < IAMRoles: Scoped access
+Aurora < KMS: Encrypt at rest
+Redshift < KMS: Encrypt at rest
+Aurora < VPC: Private subnet
+Redshift < VPC: Private subnet
+Pinecone < VPC: Private subnet
+Redshift < SecurityGroups: Allow inbound
+Aurora < SecurityGroups: Allow inbound
+APIGateway < SecurityGroups: Allow inbound
+Aurora < AuditTable: Audit log
+APIGateway < GHActions: Deploy
+CloudWatchAlarms < GHActions: Monitor
+CloudWatchLogs < GHActions: Monitor
+CloudWatchMetrics < GHActions: Monitor

@@ -1,0 +1,69 @@
+title Evergreen.AI End-to-End Request Flow (Sequence)
+
+// --- TENANTS ---
+Tenants [icon: building, color: gray] {
+  Company A [icon: briefcase, label: "Company A"]
+  Company B [icon: briefcase, label: "Company B"]
+  Company C [icon: briefcase, label: "Company C"]
+}
+
+// --- ACTORS & SERVICES ---
+Actor [icon: user] {
+  Analyst [icon: user, label: "Analyst (Company A/B/C)"]
+}
+
+Auth [icon: shield, color: red] {
+  Cognito [icon: aws-cognito, label: "Amazon Cognito"]
+}
+
+API [icon: api, color: purple] {
+  API Gateway [icon: aws-api-gateway, label: "Amazon API Gateway"]
+  Lambda Router [icon: aws-lambda, label: "AWS Lambda"]
+}
+
+Agents [icon: bot, color: yellow] {
+  Bedrock AgentCore [icon: aws-bedrock, label: "Amazon Bedrock AgentCore"]
+  Tool Lambda [icon: aws-lambda, label: "AWS Lambda (Tool Executor)"]
+  Bedrock Guardrails [icon: shield, label: "Amazon Bedrock Guardrails"]
+}
+
+Data [icon: database, color: red] {
+  Redshift [icon: aws-redshift, label: "Amazon Redshift"]
+  Aurora Audit [icon: aws-aurora, label: "Amazon Aurora PostgreSQL"]
+  Bedrock KB [icon: aws-bedrock, label: "Amazon Bedrock Knowledge Bases"]
+  S3 Reports [icon: aws-s3, label: "Amazon S3 (Reports + Citations)"]
+  OpenSearch Vector [icon: aws-opensearch, label: "Amazon OpenSearch Serverless (Vector Engine)"]
+}
+
+Security [icon: shield, color: red] {
+  IAM Role [icon: aws-iam, label: "AWS IAM Role (AssumeRole)"]
+}
+
+Approval [icon: check-square, color: green] {
+  Step Functions [icon: aws-step-functions, label: "AWS Step Functions"]
+  Analyst Review [icon: user-check]
+}
+
+// --- SEQUENCE FLOW ---
+Company A > Cognito: "Tenant Sign-In"
+Company B > Cognito: "Tenant Sign-In"
+Company C > Cognito: "Tenant Sign-In"
+Analyst > Cognito: "1. Login → JWT"
+Analyst > API Gateway: "2. Query Request"
+API Gateway > Lambda Router: "3. Validate JWT + tenant_id"
+Lambda Router > Bedrock AgentCore: "4. Invoke Agent"
+Bedrock AgentCore > Bedrock Guardrails: "4a. Output Guardrails"
+API Gateway > IAM Role: "4b. AssumeRole"
+Bedrock AgentCore > Tool Lambda: "5. Tool Calls"
+IAM Role > Tool Lambda: "5a. Scoped Access"
+Tool Lambda > Redshift: "6. SQL (RLS)"
+Tool Lambda > Aurora Audit: "6a. Set tenant RLS context"
+Tool Lambda > Bedrock KB: "7. Retrieve KB"
+Bedrock KB > OpenSearch Vector: "7a. Vector Search"
+Tool Lambda > Aurora Audit: "8. Audit Log"
+Bedrock AgentCore > Step Functions: "9. Approval Workflow"
+Step Functions > Analyst Review: "10. Approve / Revise"
+Analyst Review > Aurora Audit: "11. Approval Logged"
+Analyst Review > API Gateway: "12. Decision"
+API Gateway > Analyst: "13. Brief + Citations"
+Tool Lambda > S3 Reports: "Store Report + Citations"

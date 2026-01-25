@@ -1,0 +1,72 @@
+title Evergreen AI Data Flow Governance
+
+External Sources [icon: building, color: gray] {
+  Portfolio Systems [icon: briefcase, label: "ERP CRM HRIS Files"]
+}
+
+Ingestion and Standardization [icon: plug, color: purple] {
+  Glue Connectors [icon: aws-glue]
+  EventBridge Ingest [icon: aws-eventbridge]
+  Lambda Ingest [icon: aws-lambda]
+  Canonical Model [icon: layers]
+  Data Quality [icon: check-circle]
+  DLQ [icon: aws-sqs]
+}
+
+Data Lake and Storage [icon: aws-s3, color: blue] {
+  S3 Landing [icon: aws-s3]
+  S3 Raw [icon: aws-s3]
+  S3 Processed [icon: aws-s3]
+  S3 Curated [icon: aws-s3]
+  Data Versioning [icon: layers, label: "Iceberg Parquet"]
+  S3 Docs [icon: aws-s3, label: "Knowledge Base"]
+}
+
+Analytics and Warehouse [icon: database, color: red] {
+  Redshift [icon: aws-redshift, label: "Tenant Schemas Views"]
+  Aurora [icon: aws-aurora, label: "Audit and Metadata"]
+  DynamoDB Cache [icon: aws-dynamodb]
+  Glue Catalog [icon: aws-glue]
+  Materialized Views [icon: layers]
+}
+
+Knowledge and Semantic [icon: book-open, color: orange] {
+  Bedrock KB [icon: aws-bedrock, label: "Knowledge Bases"]
+  Pinecone [icon: pinecone, label: "Tenant Namespaces"]
+}
+
+Governance and Lineage [icon: shield, color: red] {
+  RLS CLS [icon: lock]
+  Audit Logs [icon: file-text]
+  Lineage Store [icon: file-text]
+  CloudTrail [icon: aws-cloudtrail]
+}
+
+// Data flow
+Portfolio Systems --> Glue Connectors: ingest
+EventBridge Ingest > Lambda Ingest: schedule
+Glue Connectors > Lambda Ingest: extract normalize
+Lambda Ingest > Canonical Model: standardize
+Canonical Model > Data Quality: validate
+Data Quality > DLQ: failed records
+Lambda Ingest > S3 Landing: raw files
+S3 Landing > S3 Raw: land raw
+S3 Raw > S3 Processed: clean dedupe
+S3 Processed > S3 Curated: conform
+S3 Curated > Data Versioning: snapshot
+Data Versioning > CloudTrail: immutability audit
+S3 Raw > Glue Catalog: schema discovery
+S3 Processed > Glue Catalog: schema updates
+S3 Curated > Redshift: load curated
+S3 Curated > Aurora: metadata audit
+S3 Docs > Bedrock KB: document ingestion
+Bedrock KB > Pinecone: vectors
+Redshift > Materialized Views: benchmarks
+Redshift > DynamoDB Cache: cache KPIs
+Redshift > Lineage Store: metric lineage
+Aurora > Lineage Store: audit lineage
+Aurora > Audit Logs: agent audit events
+CloudTrail > Audit Logs: control plane audit
+RLS CLS > Redshift: enforce isolation
+RLS CLS > Aurora: enforce isolation
+Data Quality > Aurora: dq metrics

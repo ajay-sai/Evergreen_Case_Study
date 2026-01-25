@@ -1,0 +1,152 @@
+title Evergreen.AI End-to-End Architecture (Unified Data + Agents)
+
+// --- BUSINESS OBJECTIVES ---
+Business Objectives [icon: target, color: green] {
+  Time-to-Insight [icon: clock, label: "≥50% Faster Insights"]
+  Comparability [icon: layers, label: "Canonical Metrics + Benchmarking"]
+  Trust & Control [icon: shield, label: "Tenant Isolation + RLS + Sign-off"]
+}
+
+// --- EXTERNAL SOURCES ---
+External Sources [icon: building, color: gray] {
+  Company A [icon: briefcase, label: "Company A (ERP / CRM / HRIS)"]
+  Company B [icon: briefcase, label: "Company B (ERP / CRM / HRIS)"]
+  Company C [icon: briefcase, label: "Company C (ERP / CRM / HRIS)"]
+}
+
+// --- INGESTION & STANDARDIZATION ---
+Ingestion & Standardization [icon: upload-cloud, color: purple] {
+  AWS Glue [icon: aws-glue, label: "AWS Glue"]
+  EventBridge [icon: aws-eventbridge, label: "Amazon EventBridge"]
+  Lambda Ingest [icon: aws-lambda, label: "AWS Lambda (Ingestion)"]
+  Glue Catalog [icon: aws-glue, label: "AWS Glue Data Catalog"]
+  Data Quality [icon: check-circle, label: "DQ Checks"]
+}
+
+// --- DATA LAKE ---
+Data Lake [icon: aws-s3, color: blue] {
+  S3 Raw [icon: aws-s3, label: "Amazon S3 (Raw)"]
+  S3 Processed [icon: aws-s3, label: "Amazon S3 (Processed)"]
+  S3 Curated [icon: aws-s3, label: "Amazon S3 (Curated)"]
+  Versioned Data [icon: layers, label: "Iceberg / Versioned Data"]
+  S3 Glacier [icon: aws-s3-glacier, label: "Amazon S3 Glacier (Archive)"]
+}
+
+// --- WAREHOUSE & METRICS ---
+Warehouse [icon: database, color: red] {
+  Redshift [icon: aws-redshift, label: "Amazon Redshift (RLS Views)"]
+  Redshift Spectrum [icon: aws-redshift, label: "Amazon Redshift Spectrum"]
+  Aurora PostgreSQL [icon: aws-aurora, label: "Amazon Aurora PostgreSQL (RLS + Audit)"]
+  Materialized Views [icon: layers, label: "Redshift Materialized Views"]
+  DynamoDB Cache [icon: aws-dynamodb, label: "Amazon DynamoDB (Metrics Cache)"]
+  Metric Catalog [icon: aws-aurora, label: "Aurora Metric Catalog"]
+  Audit Log [icon: aws-aurora, label: "Aurora audit_log (immutable)"]
+}
+
+// --- KNOWLEDGE & VECTOR ---
+Knowledge & Vector [icon: book-open, color: orange] {
+  S3 Docs [icon: aws-s3, label: "Amazon S3 (Documents)"]
+  Bedrock KB [icon: aws-bedrock, label: "Amazon Bedrock Knowledge Bases"]
+  OpenSearch Vector [icon: aws-opensearch, label: "Amazon OpenSearch Serverless (Vector Engine)"]
+}
+
+// --- AGENTS & TOOLS ---
+Agents & Tools [icon: bot, color: yellow] {
+  Bedrock AgentCore [icon: aws-bedrock, label: "Amazon Bedrock AgentCore"]
+  Bedrock Guardrails [icon: shield, label: "Amazon Bedrock Guardrails"]
+  Diligence Agent [icon: search, label: "Diligence Agent"]
+  Scenario Agent [icon: activity, label: "Scenario Agent"]
+  Value Creation Agent [icon: trending-up, label: "Value-Creation Agent"]
+  Tool Executors [icon: aws-lambda, label: "AWS Lambda (Tool Executors)"]
+  Step Functions [icon: aws-step-functions, label: "AWS Step Functions (Human Approval)"]
+}
+
+// --- API & PRESENTATION ---
+API & Presentation [icon: api, color: purple] {
+  API Gateway [icon: aws-api-gateway, label: "Amazon API Gateway"]
+  Analyst Portal [icon: react, label: "Analyst UI"]
+  Dashboard [icon: bar-chart-2, label: "Amazon QuickSight / Power BI"]
+  Reports [icon: aws-s3, label: "Amazon S3 (Briefs + Citations)"]
+}
+
+// --- SECURITY & OBSERVABILITY ---
+Security [icon: shield, color: red] {
+  Cognito [icon: aws-cognito, label: "Amazon Cognito"]
+  IAM [icon: aws-iam, label: "AWS IAM (AssumeRole)"]
+  KMS [icon: aws-kms, label: "AWS KMS"]
+  Secrets Manager [icon: aws-secrets-manager, label: "AWS Secrets Manager"]
+  VPC Endpoints [icon: aws-vpc-endpoint, label: "AWS PrivateLink (VPC Endpoints)"]
+  Tenant Isolation [icon: lock, label: "Tenant Isolation + RLS"]
+}
+
+Observability [icon: activity, color: green] {
+  CloudWatch [icon: aws-cloudwatch, label: "Amazon CloudWatch"]
+  CloudTrail [icon: aws-cloudtrail, label: "AWS CloudTrail"]
+  X-Ray [icon: aws-x-ray, label: "AWS X-Ray"]
+  Alarms [icon: bell, label: "Amazon CloudWatch Alarms"]
+  SNS [icon: aws-sns, label: "Amazon SNS (Alerts)"]
+  S3 Audit Archive [icon: aws-s3, label: "Amazon S3 (Audit Archive)"]
+}
+
+// --- CONNECTIONS ---
+Company A > AWS Glue: "Extract"
+Company B > AWS Glue: "Extract"
+Company C > AWS Glue: "Extract"
+Lambda Ingest > AWS Glue: "Transform"
+EventBridge > Lambda Ingest: "Schedule"
+Lambda Ingest > S3 Raw: "Raw"
+S3 Raw > S3 Processed: "Clean"
+S3 Processed > S3 Curated: "Curated"
+S3 Curated > Versioned Data: "Snapshots"
+Versioned Data > S3 Glacier: "Archive"
+S3 Curated > Redshift: "Load"
+S3 Curated > Aurora PostgreSQL: "Metadata + Audit"
+Metric Catalog > Redshift: "Canonical Model"
+Glue Catalog > Redshift: "Register Schemas"
+Glue Catalog > Redshift Spectrum: "External Schemas"
+Redshift > Materialized Views: "Pre-aggregate"
+Redshift > DynamoDB Cache: "Cache Metrics"
+Aurora PostgreSQL > Metric Catalog: "Definitions"
+Tool Executors > Audit Log: "Audit Entry"
+Tool Executors > DynamoDB Cache: "Cache Read"
+
+S3 Docs > Bedrock KB: "KB Ingest"
+Bedrock KB > OpenSearch Vector: "KB Backend"
+
+API Gateway > Bedrock AgentCore: "Agent Request"
+Bedrock AgentCore > Bedrock Guardrails: "Output Policy"
+Bedrock AgentCore > Diligence Agent: "Profile"
+Bedrock AgentCore > Scenario Agent: "Model"
+Bedrock AgentCore > Value Creation Agent: "Benchmark"
+Bedrock AgentCore > Tool Executors: "Tool Calls"
+Tool Executors > Redshift: "Tenant-Scoped SQL"
+Tool Executors > OpenSearch Vector: "Vector Search"
+Tool Executors > Aurora PostgreSQL: "Audit Log"
+Bedrock AgentCore > Step Functions: "Approval Workflow"
+Step Functions > Reports: "Approved Output"
+API Gateway > Analyst Portal: "Results"
+API Gateway > Dashboard: "Metrics"
+
+Cognito > API Gateway: "JWT Auth"
+IAM > Tool Executors: "Scoped Access"
+Tenant Isolation > Redshift: "RLS Enforcement"
+Tenant Isolation > Aurora PostgreSQL: "RLS Enforcement"
+Tenant Isolation > OpenSearch Vector: "Tenant Filters"
+Secrets Manager > Lambda Ingest: "Credentials"
+Secrets Manager > Tool Executors: "Credentials"
+KMS > S3 Raw: "Encrypt"
+KMS > S3 Processed: "Encrypt"
+KMS > S3 Curated: "Encrypt"
+KMS > S3 Docs: "Encrypt"
+KMS > Redshift: "Encrypt"
+KMS > Aurora PostgreSQL: "Encrypt"
+
+Tool Executors > CloudWatch: "Logs"
+CloudTrail > S3 Audit Archive: "Control Plane Logs"
+API Gateway > X-Ray: "Tracing"
+Alarms > SNS: "Notify"
+
+// --- OBJECTIVE LINKS ---
+Business Objectives > Metric Catalog: "Comparability"
+Business Objectives > Reports: "Time-to-Insight"
+Business Objectives > Tenant Isolation: "Trust & Control"

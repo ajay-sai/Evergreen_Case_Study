@@ -1,0 +1,67 @@
+title Evergreen AI Agent Orchestration Approval
+
+User Personas [icon: user] {
+  Analyst [icon: user]
+  Manager [icon: user-check]
+}
+
+Application and Presentation [icon: monitor, color: blue] {
+  Analyst Portal [icon: react]
+  API Gateway [icon: aws-api-gateway]
+  Brief Generator [icon: file-text]
+  Manager Review [icon: user-check, label: "Approval UI"]
+}
+
+Security and Tenant Context [icon: shield, color: red] {
+  Cognito [icon: aws-cognito]
+  IAM Roles [icon: aws-iam]
+  Tenant Context [icon: key, label: "tenant_id"]
+}
+
+AI Agents & Orchestration [icon: bot, color: yellow] {
+  Bedrock Agent Core [icon: aws-bedrock]
+  Supervisor Agent [icon: cpu, label: "Router"]
+  Diligence Agent [icon: search]
+  Scenario Agent [icon: activity]
+  Value Creation Agent [icon: trending-up]
+  Tool Registry [icon: package, label: "Whitelisted Tools"]
+  Tool Executor [icon: aws-lambda]
+  Step Functions [icon: aws-step-functions, label: "Approval Workflow"]
+  Agent Guardrails [icon: shield]
+}
+
+Data and Knowledge [icon: database, color: red] {
+  Redshift [icon: aws-redshift]
+  Aurora [icon: aws-aurora, label: "Audit Metadata"]
+  Pinecone [icon: pinecone]
+  Bedrock KB [icon: aws-bedrock]
+  DynamoDB Cache [icon: aws-dynamodb]
+  Lineage Store [icon: file-text]
+}
+
+// Flow
+Analyst > Analyst Portal
+Manager > Analyst Portal
+Analyst Portal > API Gateway
+API Gateway > Bedrock Agent Core: query
+API Gateway > Cognito: JWT validation
+Cognito > IAM Roles: assume role
+IAM Roles > Tenant Context: scope
+Tenant Context > Tool Executor: enforce tenant
+Bedrock Agent Core > Supervisor Agent: route intent
+Bedrock Agent Core > Agent Guardrails: policy check
+Bedrock Agent Core > Tool Registry: select tools
+Bedrock Agent Core > Tool Executor: tool calls
+Tool Executor > Redshift: SQL tool
+Tool Executor > Pinecone: vector search
+Tool Executor > Bedrock KB: retrieval
+Tool Executor > DynamoDB Cache: cache results
+Tool Executor > Aurora: audit metadata
+Tool Executor > Lineage Store: provenance
+Bedrock Agent Core > Diligence Agent
+Bedrock Agent Core > Scenario Agent
+Bedrock Agent Core > Value Creation Agent
+Bedrock Agent Core > Brief Generator: draft brief
+Brief Generator > Analyst Portal: draft output
+Bedrock Agent Core > Step Functions: approval
+Step Functions > Manager Review: signoff
