@@ -1,0 +1,143 @@
+title Evergreen.AI Multi-Agent System (RAG + Tooling)
+
+// --- ACTORS ---
+Actors [icon: users, color: gray] {
+  Analysts [icon: user, label: "PE Analysts"]
+  PE Leadership [icon: user-check, label: "CFO / IC / Partners"]
+}
+
+// --- EXPERIENCE LAYER ---
+Experience [icon: api, color: purple] {
+  API Gateway [icon: aws-api-gateway, label: "Amazon API Gateway"]
+  Lambda Router [icon: aws-lambda, label: "AWS Lambda (Request Router)"]
+  Analyst Portal [icon: react, label: "Analyst UI"]
+  Dashboard [icon: bar-chart-2, label: "QuickSight / Power BI"]
+  Reports [icon: aws-s3, label: "Amazon S3 (Briefs + Citations)"]
+}
+
+// --- AGENT ORCHESTRATION ---
+Agent Orchestration [icon: bot, color: yellow] {
+  Bedrock AgentCore [icon: aws-bedrock, label: "Amazon Bedrock AgentCore"]
+  Bedrock Guardrails [icon: shield, label: "Amazon Bedrock Guardrails"]
+  Diligence Agent [icon: search, label: "Diligence Agent"]
+  Scenario Agent [icon: activity, label: "Scenario Agent"]
+  Value Creation Agent [icon: trending-up, label: "Value-Creation Agent"]
+  Step Functions [icon: aws-step-functions, label: "AWS Step Functions (Human Approval)"]
+  Analyst Review [icon: user-check, label: "Analyst Review"]
+}
+
+// --- TOOLS ---
+Tools [icon: wrench, color: orange] {
+  SQL Tool [icon: aws-lambda, label: "AWS Lambda (Redshift Query)"]
+  RAG Tool [icon: aws-lambda, label: "AWS Lambda (RAG Retrieval)"]
+  Benchmark Tool [icon: aws-lambda, label: "AWS Lambda (Peer Comparison)"]
+  Scenario Tool [icon: aws-lambda, label: "AWS Lambda (Scenario Modeling)"]
+  Anomaly Tool [icon: aws-lambda, label: "AWS Lambda (Anomaly Detection)"]
+}
+
+// --- DATA & KNOWLEDGE ---
+Data & Knowledge [icon: database, color: blue] {
+  Redshift [icon: aws-redshift, label: "Amazon Redshift (RLS Views)"]
+  Redshift Spectrum [icon: aws-redshift, label: "Amazon Redshift Spectrum"]
+  Aurora PostgreSQL [icon: aws-aurora, label: "Amazon Aurora PostgreSQL (RLS + Audit)"]
+  DynamoDB Cache [icon: aws-dynamodb, label: "Amazon DynamoDB (Metrics Cache)"]
+  Bedrock KB [icon: aws-bedrock, label: "Amazon Bedrock Knowledge Bases"]
+  OpenSearch Vector [icon: aws-opensearch, label: "Amazon OpenSearch Serverless (Vector Engine)"]
+  S3 Docs [icon: aws-s3, label: "Amazon S3 (Documents)"]
+}
+
+// --- SECURITY & NETWORK ---
+Security & Network [icon: shield, color: red] {
+  Cognito [icon: aws-cognito, label: "Amazon Cognito"]
+  IAM [icon: aws-iam, label: "AWS IAM (AssumeRole)"]
+  KMS [icon: aws-kms, label: "AWS KMS"]
+  Secrets Manager [icon: aws-secrets-manager, label: "AWS Secrets Manager"]
+  VPC Endpoints [icon: aws-vpc-endpoint, label: "AWS PrivateLink (VPC Endpoints)"]
+  Tenant Isolation [icon: lock, label: "Tenant Isolation + RLS"]
+}
+
+// --- OBSERVABILITY ---
+Observability [icon: activity, color: green] {
+  CloudWatch Logs [icon: aws-cloudwatch, label: "CloudWatch Logs"]
+  CloudWatch Metrics [icon: aws-cloudwatch, label: "CloudWatch Metrics"]
+  CloudTrail [icon: aws-cloudtrail, label: "AWS CloudTrail"]
+  X-Ray [icon: aws-x-ray, label: "AWS X-Ray"]
+  Alarms [icon: bell, label: "Amazon CloudWatch Alarms"]
+  SNS [icon: aws-sns, label: "Amazon SNS (Alerts)"]
+}
+
+// --- CONNECTIONS ---
+Analysts > API Gateway: "Queries"
+PE Leadership > Dashboard: "KPI Oversight"
+API Gateway > Lambda Router: "JWT + tenant_id"
+Lambda Router > Bedrock AgentCore: "Agent Request"
+Bedrock AgentCore > Bedrock Guardrails: "Output Policy"
+Bedrock AgentCore > Diligence Agent: "Profile"
+Bedrock AgentCore > Scenario Agent: "Model"
+Bedrock AgentCore > Value Creation Agent: "Benchmark"
+Bedrock AgentCore > SQL Tool: "Tool Call"
+Bedrock AgentCore > RAG Tool: "Tool Call"
+Bedrock AgentCore > Benchmark Tool: "Tool Call"
+Bedrock AgentCore > Scenario Tool: "Tool Call"
+Bedrock AgentCore > Anomaly Tool: "Tool Call"
+SQL Tool > Redshift: "Tenant-Scoped SQL"
+SQL Tool > Redshift Spectrum: "External Query"
+SQL Tool > DynamoDB Cache: "Cache Read"
+RAG Tool > Bedrock KB: "Retrieve KB"
+Bedrock KB > OpenSearch Vector: "Vector Index"
+S3 Docs > Bedrock KB: "KB Ingest"
+Benchmark Tool > Redshift: "Peer Metrics"
+Scenario Tool > Redshift: "Scenario Inputs"
+Anomaly Tool > Redshift: "Outlier Scan"
+SQL Tool > Aurora PostgreSQL: "Audit Log"
+RAG Tool > Aurora PostgreSQL: "Audit Log"
+Benchmark Tool > Aurora PostgreSQL: "Audit Log"
+Scenario Tool > Aurora PostgreSQL: "Audit Log"
+Anomaly Tool > Aurora PostgreSQL: "Audit Log"
+Bedrock AgentCore > Step Functions: "Approval Workflow"
+Step Functions > Analyst Review: "Review / Revise"
+Analyst Review > Aurora PostgreSQL: "Approval Logged"
+Step Functions > API Gateway: "Approved Response"
+Step Functions > Reports: "Approved Output"
+Reports > Analyst Portal: "Publish Briefs"
+Reports > Dashboard: "Publish KPIs"
+Cognito > API Gateway: "JWT Auth"
+IAM > SQL Tool: "Scoped Access"
+IAM > RAG Tool: "Scoped Access"
+IAM > Benchmark Tool: "Scoped Access"
+IAM > Scenario Tool: "Scoped Access"
+IAM > Anomaly Tool: "Scoped Access"
+Tenant Isolation > Redshift: "RLS Enforcement"
+Tenant Isolation > Aurora PostgreSQL: "RLS Enforcement"
+Tenant Isolation > OpenSearch Vector: "Tenant Filters"
+Tenant Isolation > Bedrock KB: "Tenant Filters"
+KMS > Redshift: "Encrypt"
+KMS > Aurora PostgreSQL: "Encrypt"
+KMS > OpenSearch Vector: "Encrypt"
+Secrets Manager > SQL Tool: "Credentials"
+Secrets Manager > RAG Tool: "Credentials"
+Secrets Manager > Benchmark Tool: "Credentials"
+Secrets Manager > Scenario Tool: "Credentials"
+Secrets Manager > Anomaly Tool: "Credentials"
+VPC Endpoints > SQL Tool: "Private Access"
+VPC Endpoints > RAG Tool: "Private Access"
+VPC Endpoints > Benchmark Tool: "Private Access"
+VPC Endpoints > Scenario Tool: "Private Access"
+VPC Endpoints > Anomaly Tool: "Private Access"
+API Gateway > CloudWatch Logs: "Request Logs"
+Lambda Router > CloudWatch Logs: "Execution Logs"
+Bedrock AgentCore > CloudWatch Metrics: "Token + Latency"
+SQL Tool > CloudWatch Logs: "Logs"
+RAG Tool > CloudWatch Logs: "Logs"
+Benchmark Tool > CloudWatch Logs: "Logs"
+Scenario Tool > CloudWatch Logs: "Logs"
+Anomaly Tool > CloudWatch Logs: "Logs"
+CloudTrail > CloudWatch Logs: "Audit Events"
+API Gateway > X-Ray: "Tracing"
+Lambda Router > X-Ray: "Tracing"
+SQL Tool > X-Ray: "Tracing"
+RAG Tool > X-Ray: "Tracing"
+Benchmark Tool > X-Ray: "Tracing"
+Scenario Tool > X-Ray: "Tracing"
+Anomaly Tool > X-Ray: "Tracing"
+Alarms > SNS: "Notify"

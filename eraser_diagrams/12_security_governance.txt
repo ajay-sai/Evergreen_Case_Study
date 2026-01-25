@@ -1,0 +1,95 @@
+title Evergreen.AI Security & Governance (Multi-Tenant)
+
+// --- ACTORS ---
+Actors [icon: users, color: gray] {
+  Analysts [icon: user, label: "PE Analysts"]
+  Security Team [icon: shield, label: "Security / Compliance"]
+  Data Stewards [icon: user-check, label: "Data Stewards"]
+}
+
+// --- IDENTITY & ACCESS ---
+Identity & Access [icon: lock, color: red] {
+  Cognito [icon: aws-cognito, label: "Amazon Cognito"]
+  Cognito Groups [icon: users, label: "Cognito Groups"]
+  IAM [icon: aws-iam, label: "AWS IAM (AssumeRole)"]
+  API Gateway [icon: aws-api-gateway, label: "Amazon API Gateway"]
+  Lambda Router [icon: aws-lambda, label: "AWS Lambda (Request Router)"]
+}
+
+// --- TENANT ISOLATION ---
+Tenant Isolation [icon: shield, color: purple] {
+  S3 Prefixes [icon: aws-s3, label: "S3 Prefixes (Tenant Isolation)"]
+  Redshift RLS [icon: aws-redshift, label: "Amazon Redshift (RLS Views)"]
+  Aurora RLS [icon: aws-aurora, label: "Amazon Aurora PostgreSQL (RLS + Audit)"]
+  OpenSearch Serverless [icon: aws-opensearch, label: "OpenSearch Serverless (Tenant Filters)"]
+  Bedrock KB [icon: aws-bedrock, label: "Bedrock KB (Tenant Filters)"]
+}
+
+// --- DATA PROTECTION ---
+Data Protection [icon: key, color: orange] {
+  KMS [icon: aws-kms, label: "AWS KMS (CMKs)"]
+  Secrets Manager [icon: aws-secrets-manager, label: "AWS Secrets Manager"]
+  S3 Data [icon: aws-s3, label: "S3 Raw/Processed/Curated"]
+  S3 Docs [icon: aws-s3, label: "S3 Documents"]
+  S3 Object Lock [icon: lock, label: "S3 Object Lock (WORM)"]
+  S3 Audit Archive [icon: aws-s3, label: "Amazon S3 (Audit Archive)"]
+  Glacier [icon: aws-s3-glacier, label: "Amazon S3 Glacier (Archive)"]
+}
+
+// --- NETWORK SECURITY ---
+Network Security [icon: shield, color: blue] {
+  VPC Endpoints [icon: aws-vpc-endpoint, label: "AWS PrivateLink (VPC Endpoints)"]
+  Security Groups [icon: shield, label: "VPC Security Groups / NACLs"]
+  WAF [icon: aws-waf, label: "AWS WAF"]
+}
+
+// --- GOVERNANCE & AUDIT ---
+Governance & Audit [icon: clipboard, color: green] {
+  CloudTrail [icon: aws-cloudtrail, label: "AWS CloudTrail"]
+  CloudWatch Logs [icon: aws-cloudwatch, label: "CloudWatch Logs"]
+  CloudWatch Metrics [icon: aws-cloudwatch, label: "CloudWatch Metrics"]
+  X-Ray [icon: aws-x-ray, label: "AWS X-Ray"]
+  Alarms [icon: bell, label: "Amazon CloudWatch Alarms"]
+  SNS [icon: aws-sns, label: "Amazon SNS (Alerts)"]
+  Audit Log [icon: aws-aurora, label: "Aurora audit_log (immutable)"]
+}
+
+// --- CONNECTIONS ---
+Analysts > API Gateway: "Access Requests"
+Cognito > API Gateway: "JWT Auth"
+API Gateway > Lambda Router: "JWT + tenant_id"
+Cognito > Cognito Groups: "Group Mapping"
+Cognito Groups > IAM: "Role Mapping"
+API Gateway > IAM: "AssumeRole"
+IAM > Lambda Router: "Scoped Execution"
+IAM > S3 Prefixes: "Scoped S3"
+IAM > Redshift RLS: "Scoped Access"
+IAM > Aurora RLS: "Scoped Access"
+IAM > OpenSearch Serverless: "Scoped Access"
+IAM > Bedrock KB: "Scoped Access"
+Tenant Isolation > S3 Prefixes: "Prefix Enforcement"
+Tenant Isolation > Redshift RLS: "RLS Enforcement"
+Tenant Isolation > Aurora RLS: "RLS Enforcement"
+Tenant Isolation > OpenSearch Serverless: "Tenant Filters"
+Tenant Isolation > Bedrock KB: "Tenant Filters"
+KMS > S3 Data: "Encrypt"
+KMS > S3 Docs: "Encrypt"
+KMS > Redshift RLS: "Encrypt"
+KMS > Aurora RLS: "Encrypt"
+KMS > OpenSearch Serverless: "Encrypt"
+KMS > Bedrock KB: "Encrypt"
+Secrets Manager > Lambda Router: "Credentials"
+CloudTrail > CloudWatch Logs: "Control Plane Logs"
+CloudTrail > S3 Audit Archive: "Archive Logs"
+S3 Audit Archive > S3 Object Lock: "Immutable Storage"
+S3 Audit Archive > Glacier: "Retention"
+API Gateway > CloudWatch Logs: "Request Logs"
+Lambda Router > CloudWatch Logs: "Execution Logs"
+API Gateway > X-Ray: "Tracing"
+Lambda Router > X-Ray: "Tracing"
+CloudWatch Metrics > Alarms: "Thresholds"
+Alarms > SNS: "Notify"
+WAF > API Gateway: "Edge Protection"
+VPC Endpoints > Lambda Router: "Private Access"
+Security Groups > VPC Endpoints: "Restrict Traffic"
+Audit Log > CloudWatch Logs: "DB Audit Logs"

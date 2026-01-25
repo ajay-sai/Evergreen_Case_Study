@@ -1,0 +1,139 @@
+title Evergreen.AI Unified Data Platform (Multi-Tenant)
+
+// --- ACTORS ---
+Actors [icon: users, color: gray] {
+  Analysts [icon: user, label: "PE Analysts"]
+  Data Stewards [icon: user-check, label: "Data Stewards"]
+  Portfolio Apps [icon: briefcase, label: "Portfolio Systems"]
+}
+
+// --- INGESTION & STANDARDIZATION ---
+Ingestion & Standardization [icon: upload-cloud, color: purple] {
+  EventBridge [icon: aws-eventbridge, label: "Amazon EventBridge"]
+  Lambda Ingest [icon: aws-lambda, label: "AWS Lambda (Ingestion)"]
+  AWS Glue [icon: aws-glue, label: "AWS Glue Jobs"]
+  Glue Catalog [icon: aws-glue, label: "AWS Glue Data Catalog"]
+  Data Quality [icon: check-circle, label: "DQ Checks"]
+  SQS DLQ [icon: aws-sqs, label: "Amazon SQS (DLQ)"]
+}
+
+// --- DATA LAKEHOUSE ---
+Lakehouse [icon: aws-s3, color: blue] {
+  S3 Raw [icon: aws-s3, label: "Amazon S3 (Raw)"]
+  S3 Processed [icon: aws-s3, label: "Amazon S3 (Processed)"]
+  S3 Curated [icon: aws-s3, label: "Amazon S3 (Curated)"]
+  Iceberg [icon: layers, label: "Apache Iceberg (Versioned Data)"]
+  S3 Glacier [icon: aws-s3-glacier, label: "Amazon S3 Glacier (Archive)"]
+}
+
+// --- WAREHOUSE & METRICS ---
+Warehouse & Metrics [icon: database, color: red] {
+  Redshift [icon: aws-redshift, label: "Amazon Redshift (RLS Views)"]
+  Redshift Spectrum [icon: aws-redshift, label: "Amazon Redshift Spectrum"]
+  Aurora PostgreSQL [icon: aws-aurora, label: "Amazon Aurora PostgreSQL (RLS + Audit)"]
+  Materialized Views [icon: layers, label: "Redshift Materialized Views"]
+  DynamoDB Cache [icon: aws-dynamodb, label: "Amazon DynamoDB (Metrics Cache)"]
+  DQ Metrics [icon: aws-aurora, label: "Aurora DQ Metrics"]
+  Metric Catalog [icon: aws-aurora, label: "Aurora Metric Catalog"]
+  Audit Log [icon: aws-aurora, label: "Aurora audit_log (immutable)"]
+}
+
+// --- KNOWLEDGE & VECTOR ---
+Knowledge & Vector [icon: book-open, color: orange] {
+  S3 Docs [icon: aws-s3, label: "Amazon S3 (Documents)"]
+  Doc Ingest [icon: aws-lambda, label: "AWS Lambda (Document Ingest)"]
+  Bedrock KB [icon: aws-bedrock, label: "Amazon Bedrock Knowledge Bases"]
+  OpenSearch Vector [icon: aws-opensearch, label: "Amazon OpenSearch Serverless (Vector Engine)"]
+}
+
+// --- API & PRESENTATION ---
+API & Presentation [icon: api, color: purple] {
+  API Gateway [icon: aws-api-gateway, label: "Amazon API Gateway"]
+  Lambda Router [icon: aws-lambda, label: "AWS Lambda (Request Router)"]
+  Analyst Portal [icon: react, label: "Analyst UI"]
+  Dashboard [icon: bar-chart-2, label: "Amazon QuickSight / Power BI"]
+  Reports [icon: aws-s3, label: "Amazon S3 (Briefs + Citations)"]
+}
+
+// --- SECURITY & GOVERNANCE ---
+Security & Governance [icon: shield, color: red] {
+  Cognito [icon: aws-cognito, label: "Amazon Cognito"]
+  IAM [icon: aws-iam, label: "AWS IAM (AssumeRole)"]
+  KMS [icon: aws-kms, label: "AWS KMS"]
+  Secrets Manager [icon: aws-secrets-manager, label: "AWS Secrets Manager"]
+  VPC Endpoints [icon: aws-vpc-endpoint, label: "AWS PrivateLink (VPC Endpoints)"]
+  Tenant Isolation [icon: lock, label: "Tenant Isolation + RLS + Prefixes"]
+}
+
+// --- OBSERVABILITY ---
+Observability [icon: activity, color: green] {
+  CloudWatch Logs [icon: aws-cloudwatch, label: "CloudWatch Logs"]
+  CloudWatch Metrics [icon: aws-cloudwatch, label: "CloudWatch Metrics"]
+  CloudTrail [icon: aws-cloudtrail, label: "AWS CloudTrail"]
+  X-Ray [icon: aws-x-ray, label: "AWS X-Ray"]
+  Alarms [icon: bell, label: "Amazon CloudWatch Alarms"]
+  SNS [icon: aws-sns, label: "Amazon SNS (Alerts)"]
+}
+
+// --- CONNECTIONS ---
+Portfolio Apps > EventBridge: "Change Events"
+EventBridge > Lambda Ingest: "Schedule / Trigger"
+Lambda Ingest > AWS Glue: "Run Jobs"
+Lambda Ingest > S3 Raw: "Land Raw"
+Lambda Ingest > SQS DLQ: "Failure Handling"
+AWS Glue > S3 Processed: "Transform"
+S3 Processed > S3 Curated: "Curate"
+Data Quality > S3 Curated: "DQ Gate"
+Data Quality > DQ Metrics: "DQ Metrics"
+S3 Curated > Iceberg: "Versioned Snapshots"
+Iceberg > S3 Glacier: "Archive"
+S3 Raw > Glue Catalog: "Catalog Crawl"
+S3 Processed > Glue Catalog: "Catalog Crawl"
+S3 Curated > Glue Catalog: "Catalog Crawl"
+S3 Curated > Redshift: "Load Metrics"
+Glue Catalog > Redshift Spectrum: "External Schemas"
+Redshift > Materialized Views: "Pre-aggregate"
+Redshift > DynamoDB Cache: "Cache Metrics"
+S3 Curated > Aurora PostgreSQL: "Metadata + Audit"
+Aurora PostgreSQL > Metric Catalog: "Define Metrics"
+Metric Catalog > Redshift: "Canonical Model"
+DynamoDB Cache > Lambda Router: "Fast Reads"
+API Gateway > Lambda Router: "JWT + tenant_id"
+Lambda Router > Analyst Portal: "Results"
+Lambda Router > Dashboard: "KPI Views"
+Lambda Router > Reports: "Publish Outputs"
+Doc Ingest > S3 Docs: "Ingest Docs"
+S3 Docs > Bedrock KB: "KB Ingest"
+Bedrock KB > OpenSearch Vector: "Vector Index"
+Cognito > API Gateway: "JWT Auth"
+IAM > Lambda Ingest: "Scoped Access"
+IAM > Redshift: "Scoped Access"
+IAM > Aurora PostgreSQL: "Scoped Access"
+IAM > S3 Raw: "Tenant Prefix"
+IAM > S3 Processed: "Tenant Prefix"
+IAM > S3 Curated: "Tenant Prefix"
+Tenant Isolation > Redshift: "RLS Enforcement"
+Tenant Isolation > Aurora PostgreSQL: "RLS Enforcement"
+Tenant Isolation > OpenSearch Vector: "Tenant Filters"
+Tenant Isolation > Bedrock KB: "Tenant Filters"
+KMS > S3 Raw: "Encrypt"
+KMS > S3 Processed: "Encrypt"
+KMS > S3 Curated: "Encrypt"
+KMS > S3 Docs: "Encrypt"
+KMS > Redshift: "Encrypt"
+KMS > Aurora PostgreSQL: "Encrypt"
+KMS > OpenSearch Vector: "Encrypt"
+Secrets Manager > Lambda Ingest: "Credentials"
+VPC Endpoints > S3 Raw: "Private Access"
+VPC Endpoints > Redshift: "Private Connectivity"
+VPC Endpoints > Aurora PostgreSQL: "Private Connectivity"
+VPC Endpoints > S3 Docs: "Private Access"
+API Gateway > CloudWatch Logs: "Request Logs"
+Lambda Router > CloudWatch Logs: "Execution Logs"
+Lambda Router > Audit Log: "Access Audit"
+Redshift > CloudWatch Logs: "Query Logs"
+Aurora PostgreSQL > CloudWatch Logs: "DB Logs"
+CloudTrail > CloudWatch Logs: "Audit Events"
+API Gateway > X-Ray: "Tracing"
+Lambda Router > X-Ray: "Tracing"
+Alarms > SNS: "Notify"
