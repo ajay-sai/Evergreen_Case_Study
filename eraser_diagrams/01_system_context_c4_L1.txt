@@ -25,11 +25,11 @@ Business Outputs [icon: file-text, color: green] {
 }
 
 // --- CONNECTIONS ---
-Portfolio Companies > Unified Data & AI Platform: "1. Financial + Ops Data"
-Analysts > Unified Data & AI Platform: "2. Questions / Requests"
-PE Leadership > Unified Data & AI Platform: "3. Strategic Oversight"
-Unified Data & AI Platform > Analyst Briefs: "4. AI-Generated Insights"
-Unified Data & AI Platform > Scenario Models: "5. Scenario Outputs"
-Unified Data & AI Platform > Value Creation Plans: "6. Value-Creation Outputs"
-Unified Data & AI Platform > Executive Dashboard: "7. KPIs & Trends"
-Unified Data & AI Platform > Audit Evidence: "8. Compliance Trail"
+Portfolio Companies > Unified Data & AI Platform: "Input A. Financial + Ops Data"
+Analysts > Unified Data & AI Platform: "Input B. Questions / Requests"
+PE Leadership > Unified Data & AI Platform: "Input C. Strategic Oversight"
+Unified Data & AI Platform > Analyst Briefs: "Output 1. Diligence Briefs"
+Unified Data & AI Platform > Scenario Models: "Output 2. Scenario Models"
+Unified Data & AI Platform > Value Creation Plans: "Output 3. Value-Creation Plans"
+Unified Data & AI Platform > Executive Dashboard: "Output 4. KPIs & Trends"
+Unified Data & AI Platform > Audit Evidence: "Output 5. Compliance Trail"

@@ -67,11 +67,15 @@ API & Presentation [icon: api, color: purple] {
   Analyst Portal [icon: react, label: "Analyst UI"]
   Dashboard [icon: bar-chart-2, label: "Amazon QuickSight / Power BI"]
   Reports [icon: aws-s3, label: "Amazon S3 (Briefs + Citations)"]
+  Analyst Briefs [icon: file-text, label: "Diligence Briefs"]
+  Scenario Models [icon: activity, label: "Scenario Models"]
+  Value Creation Plans [icon: trending-up, label: "Value-Creation Plans"]
 }
 
 // --- SECURITY & OBSERVABILITY ---
 Security [icon: shield, color: red] {
   Cognito [icon: aws-cognito, label: "Amazon Cognito"]
+  Cognito Groups [icon: users, label: "Cognito Groups"]
   IAM [icon: aws-iam, label: "AWS IAM (AssumeRole)"]
   KMS [icon: aws-kms, label: "AWS KMS"]
   Secrets Manager [icon: aws-secrets-manager, label: "AWS Secrets Manager"]
@@ -80,73 +84,128 @@ Security [icon: shield, color: red] {
 }
 
 Observability [icon: activity, color: green] {
-  CloudWatch [icon: aws-cloudwatch, label: "Amazon CloudWatch"]
+  CloudWatch Logs [icon: aws-cloudwatch, label: "CloudWatch Logs"]
+  CloudWatch Metrics [icon: aws-cloudwatch, label: "CloudWatch Metrics"]
+  Tenant Tags [icon: tag, label: "tenant_id Tags"]
   CloudTrail [icon: aws-cloudtrail, label: "AWS CloudTrail"]
   X-Ray [icon: aws-x-ray, label: "AWS X-Ray"]
   Alarms [icon: bell, label: "Amazon CloudWatch Alarms"]
   SNS [icon: aws-sns, label: "Amazon SNS (Alerts)"]
   S3 Audit Archive [icon: aws-s3, label: "Amazon S3 (Audit Archive)"]
+  S3 Object Lock [icon: lock, label: "S3 Object Lock (WORM)"]
+}
+
+Approval [icon: check-square, color: green] {
+  Analyst Review [icon: user-check, label: "Analyst Review"]
+}
+
+Case Study Deliverables [icon: clipboard, color: green] {
+  Problem Framing [icon: alert-circle, label: "Problem Framing & Assumptions"]
+  Plan & Architecture [icon: layers, label: "Plan / Solution (Architecture)"]
+  Roadmap 90 [icon: calendar, label: "90-Day Roadmap (30/60/90)"]
+  Risks & Mitigations [icon: shield, label: "Top Risks & Mitigations"]
+  Success Metrics [icon: target, label: "Success Metrics"]
+  Scale Path [icon: trending-up, label: "Scale Path"]
+  Onboarding Playbook [icon: repeat, label: "Repeatable Onboarding"]
 }
 
 // --- CONNECTIONS ---
-Company A > AWS Glue: "1. Extract"
-Company B > AWS Glue: "2. Extract"
-Company C > AWS Glue: "3. Extract"
-EventBridge > Lambda Ingest: "4. Schedule"
-Lambda Ingest > AWS Glue: "5. Transform"
-Lambda Ingest > S3 Raw: "6. Raw"
-S3 Raw > S3 Processed: "7. Clean"
-S3 Processed > S3 Curated: "8. Curated"
-S3 Curated > Versioned Data: "9. Snapshots"
-Versioned Data > S3 Glacier: "10. Archive"
-S3 Curated > Redshift: "11. Load"
-S3 Curated > Aurora PostgreSQL: "12. Metadata + Audit"
-Metric Catalog > Redshift: "13. Canonical Model"
-Glue Catalog > Redshift: "14. Register Schemas"
-Glue Catalog > Redshift Spectrum: "15. External Schemas"
-Redshift > Materialized Views: "16. Pre-aggregate"
-Redshift > DynamoDB Cache: "17. Cache Metrics"
-Aurora PostgreSQL > Metric Catalog: "18. Definitions"
-Tool Executors > Audit Log: "19. Audit Entry"
-Tool Executors > DynamoDB Cache: "20. Cache Read"
+// Ingestion & Standardization
+Company A > AWS Glue: "Extract A"
+Company B > AWS Glue: "Extract B"
+Company C > AWS Glue: "Extract C"
+EventBridge > Lambda Ingest: "Schedule"
+Lambda Ingest > AWS Glue: "Transform"
+Lambda Ingest > S3 Raw: "Land Raw"
 
-S3 Docs > Bedrock KB: "21. KB Ingest"
-Bedrock KB > OpenSearch Vector: "22. KB Backend"
+// Data Lake, Catalog, Quality
+S3 Raw > S3 Processed: "Clean"
+S3 Processed > S3 Curated: "Curate"
+Data Quality > S3 Curated: "DQ Gate"
+S3 Curated > Versioned Data: "Versioned Snapshots"
+Versioned Data > S3 Glacier: "Archive"
+S3 Raw > Glue Catalog: "Catalog Crawl"
+S3 Processed > Glue Catalog: "Catalog Crawl"
+S3 Curated > Glue Catalog: "Catalog Crawl"
 
-API Gateway > Bedrock AgentCore: "23. Agent Request"
-Bedrock AgentCore > Bedrock Guardrails: "24. Output Policy"
-Bedrock AgentCore > Diligence Agent: "25. Profile"
-Bedrock AgentCore > Scenario Agent: "26. Model"
-Bedrock AgentCore > Value Creation Agent: "27. Benchmark"
-Bedrock AgentCore > Tool Executors: "28. Tool Calls"
-Tool Executors > Redshift: "29. Tenant-Scoped SQL"
-Tool Executors > OpenSearch Vector: "30. Vector Search"
-Tool Executors > Aurora PostgreSQL: "31. Audit Log"
-Bedrock AgentCore > Step Functions: "32. Approval Workflow"
-Step Functions > Reports: "33. Approved Output"
-API Gateway > Analyst Portal: "34. Results"
-API Gateway > Dashboard: "35. Metrics"
+// Warehouse & Metrics
+S3 Curated > Redshift: "Load Metrics"
+S3 Curated > Aurora PostgreSQL: "Metadata + Audit"
+Aurora PostgreSQL > Metric Catalog: "Define Metrics"
+Metric Catalog > Redshift: "Canonical Model"
+Glue Catalog > Redshift: "Register Schemas"
+Glue Catalog > Redshift Spectrum: "External Schemas"
+Redshift > Materialized Views: "Pre-aggregate"
+Redshift > DynamoDB Cache: "Cache Metrics"
+Tool Executors > DynamoDB Cache: "Cache Read"
+Tool Executors > Audit Log: "Audit Entry"
 
-Cognito > API Gateway: "36. JWT Auth"
-IAM > Tool Executors: "37. Scoped Access"
-Tenant Isolation > Redshift: "38. RLS Enforcement"
-Tenant Isolation > Aurora PostgreSQL: "39. RLS Enforcement"
-Tenant Isolation > OpenSearch Vector: "40. Tenant Filters"
-Secrets Manager > Lambda Ingest: "41. Credentials"
-Secrets Manager > Tool Executors: "42. Credentials"
-KMS > S3 Raw: "43. Encrypt"
-KMS > S3 Processed: "44. Encrypt"
-KMS > S3 Curated: "45. Encrypt"
-KMS > S3 Docs: "46. Encrypt"
-KMS > Redshift: "47. Encrypt"
-KMS > Aurora PostgreSQL: "48. Encrypt"
+// Knowledge & Vector (KB-managed)
+S3 Docs > Bedrock KB: "KB Ingest"
+Bedrock KB > OpenSearch Vector: "KB Backend"
 
-Tool Executors > CloudWatch: "49. Logs"
-CloudTrail > S3 Audit Archive: "50. Control Plane Logs"
-API Gateway > X-Ray: "51. Tracing"
-Alarms > SNS: "52. Notify"
+// Agents, Tools, and Approval
+API Gateway > Bedrock AgentCore: "Agent Request"
+Bedrock AgentCore > Bedrock Guardrails: "Output Policy"
+Bedrock AgentCore > Diligence Agent: "Profile"
+Bedrock AgentCore > Scenario Agent: "Model"
+Bedrock AgentCore > Value Creation Agent: "Benchmark"
+Bedrock AgentCore > Tool Executors: "Tool Calls"
+Tool Executors > Bedrock KB: "Retrieve KB"
+Tool Executors > Redshift: "Tenant-Scoped SQL"
+Tool Executors > OpenSearch Vector: "Vector Search"
+Tool Executors > Aurora PostgreSQL: "Audit Log"
+Bedrock AgentCore > Step Functions: "Approval Workflow"
+Step Functions > Analyst Review: "Review / Revise"
+Step Functions > Reports: "Approved Output"
+API Gateway > Analyst Portal: "Results"
+API Gateway > Dashboard: "Metrics"
+Reports > Analyst Briefs: "Publish"
+Reports > Scenario Models: "Publish"
+Reports > Value Creation Plans: "Publish"
+
+// Identity, Security, and Network
+Cognito > API Gateway: "JWT Auth"
+Cognito > Cognito Groups: "Group Mapping"
+Cognito Groups > IAM: "Role Mapping"
+IAM > Tool Executors: "Scoped Access"
+Tenant Isolation > Redshift: "RLS Enforcement"
+Tenant Isolation > Aurora PostgreSQL: "RLS Enforcement"
+Tenant Isolation > OpenSearch Vector: "Tenant Filters"
+Secrets Manager > Lambda Ingest: "Credentials"
+Secrets Manager > Tool Executors: "Credentials"
+VPC Endpoints > Lambda Ingest: "Private Access"
+VPC Endpoints > Tool Executors: "Private Access"
+VPC Endpoints > S3 Raw: "Private Access"
+VPC Endpoints > S3 Docs: "Private Access"
+KMS > S3 Raw: "Encrypt"
+KMS > S3 Processed: "Encrypt"
+KMS > S3 Curated: "Encrypt"
+KMS > S3 Docs: "Encrypt"
+KMS > Redshift: "Encrypt"
+KMS > Aurora PostgreSQL: "Encrypt"
+
+// Observability & Audit
+Tool Executors > CloudWatch Logs: "Logs"
+Tool Executors > CloudWatch Metrics: "Metrics"
+Tenant Tags > CloudWatch Logs: "Annotate"
+Tenant Tags > CloudWatch Metrics: "Annotate"
+CloudTrail > S3 Audit Archive: "Control Plane Logs"
+S3 Audit Archive > S3 Object Lock: "Immutable Storage"
+API Gateway > X-Ray: "Tracing"
+Alarms > SNS: "Notify"
 
 // --- OBJECTIVE LINKS ---
 Business Objectives > Metric Catalog: "Comparability"
 Business Objectives > Reports: "Time-to-Insight"
 Business Objectives > Tenant Isolation: "Trust & Control"
+Business Objectives > Problem Framing: "Why Now"
+Ingestion & Standardization > Roadmap 90: "Onboarding Plan"
+Ingestion & Standardization > Onboarding Playbook: "Repeatable Onboarding"
+Agents & Tools > Plan & Architecture: "Core Solution"
+Security > Risks & Mitigations: "Primary Risks"
+Observability > Success Metrics: "Measure Outcomes"
+Warehouse > Success Metrics: "Benchmarking"
+Agents & Tools > Success Metrics: "Agent Impact"
+Ingestion & Standardization > Scale Path: "Repeatable Onboarding"
+Agents & Tools > Scale Path: "Expand Agents"
